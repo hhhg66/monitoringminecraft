@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Мониторинг серверов Minecraft</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сервера Майнкрафт — мониторинг</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="table">
-<div class="topbar"><div class="header-in"><div id="mainMenu"></div></div></div>
-<div class="wrap">
-<h1>Все сервера</h1>
-<p class="intro">Статус, число игроков и версия подгружаются автоматически. Нажмите «Статистика», чтобы увидеть полную карточку сервера: копии IP, лайки и комментарии.</p>
-<table class="stable">
-<thead><tr><th>№</th><th>Сервер</th><th>Версия</th><th>Игроки</th><th>Статус</th><th>Действия</th></tr></thead>
-<tbody id="srvRows"><tr><td colspan="6" class="muted">Загружаю сервера…</td></tr></tbody>
-</table>
-<div class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</div>
-</div>
+<body data-page="index">
+<header id="topbar" class="topbar"></header>
+<main class="wrap">
+<h1>Сервера Майнкрафт</h1>
+<p class="intro">ИГ, рейтинг и ТОП, список лучших серверов Minecraft для игры онлайн, ip адреса, найти или подобрать бесплатный сервер по модам, статистика сервера.</p>
+<div id="chips"></div>
+<h2 class="center">Мониторинг серверов Minecraft</h2>
+<table class="stable" id="stable"></table>
+</main>
+<footer class="foot">Мониторинг серверов Minecraft &middot; сделано на GitHub Pages</footer>
 <script src="app.js"></script>
 </body>
 </html>

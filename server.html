@@ -1,34 +1,19 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Статистика сервера</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сервер — Сервера Minecraft</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="server">
-<div class="topbar"><div class="header-in"><div id="mainMenu"></div></div></div>
-<div class="wrap">
-<div id="svBox" class="panel panel-wide">
-  <h1 id="svName">Сервер</h1>
-  <p id="svDesc" class="sdesc"></p>
-  <div class="sv-line">IP: <code id="svIp"></code> <button class="mini" id="btnCopy">Копировать IP</button></div>
-  <div class="sv-line">Статус: <span id="svSt" class="st-off">проверяем…</span></div>
-  <div class="sv-line">Игроки: <span id="svPlr">—</span></div>
-  <div class="sv-line">Версия: <span id="svVer">—</span></div>
-  <div class="sv-line">Скопировали IP: <b id="svCopies">0</b> раз</div>
-  <div class="sv-line"><button class="likebtn" id="btnLike">👍 Мне нравится (0)</button></div>
-  <h2>Комментарии</h2>
-  <div id="cmtList"></div>
-  <div class="cmt-form">
-    <label>Ваше имя<input id="cmtName" placeholder="Как вас зовут"></label>
-    <label>Комментарий<textarea id="cmtText" rows="3" placeholder="Напишите, что думаете о сервере"></textarea></label>
-    <button class="btn green" id="btnCmt" type="button">Отправить</button>
-    <a href="index.html">← ко всем серверам</a>
-  </div>
-</div>
-<div class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</div>
-</div>
+<header id="topbar" class="topbar"></header>
+<main class="wrap">
+<div id="scard"></div>
+<div id="scomments"></div>
+</main>
+<footer class="foot">Мониторинг серверов Minecraft &middot; сделано на GitHub Pages</footer>
 <script src="app.js"></script>
 </body>
 </html>

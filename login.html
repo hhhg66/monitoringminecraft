@@ -1,23 +1,21 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Вход</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вход в ЛК — Сервера Minecraft</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="login">
-<div class="topbar"><div class="header-in"><div id="mainMenu"></div></div></div>
+<body data-page="login" class="loginbg">
+<header id="topbar" class="topbar"></header>
+<main class="wrap">
 <div class="login-card">
-<h1>Вход</h1>
-<form id="loginForm">
-  <label>Ник<input id="lUser"></label>
-  <label>Пароль<input id="lPass" type="password"></label>
-  <div id="loginErr" class="msg-err" style="display:none">Неверный ник или пароль.</div>
-  <button class="btn green" type="submit">Войти</button>
-  <a href="register.html">Нет аккаунта? Зарегистрируйтесь</a>
-</form>
+  <h1>Личный кабинет</h1>
+  <div id="authbody"></div>
 </div>
+</main>
+<footer class="foot">Мониторинг серверов Minecraft &middot; сделано на GitHub Pages</footer>
 <script src="app.js"></script>
 </body>
 </html>
