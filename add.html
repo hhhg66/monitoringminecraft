@@ -3,41 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Добавить сервер в мониторинг</title>
+<title>Добавить сервер</title>
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body data-page="add">
-<div id="cfg-banner" class="cfg-warn">&#9888; База данных не подключена: открой файл app.js и вставь туда URL и ключ из Supabase.</div>
-<header class="topbar">
-  <div class="wrap header-in">
-    <a class="logo" href="index.html">&#11041; Сервера Minecraft</a>
-    <nav class="menu">
-      <a href="new.html">Новые сервера</a>
-      <a href="add.html">Добавить сервер</a>
-      <a href="index.html">Топ серверов</a>
-      <a href="login.html" id="nav-login">Вход в ЛК</a>
-      <a href="account.html" id="nav-account" hidden>Личный кабинет</a>
-      <a href="#" id="nav-logout" hidden>Выйти</a>
-      <a class="gold" href="https://www.minecraft.net/ru-ru" target="_blank">Скачать Майнкрафт</a>
-    </nav>
-  </div>
-</header>
-<main class="wrap">
-  <h1 class="center">Добавить сервер в мониторинг</h1>
-  <div class="note">Здесь ты просто добавляешь сервер в общий список — владение за тобой <b>не</b> закрепляется. Чтобы стать владельцем сервера и управлять им (название, описание, баннер, аватарка) — добавляй его через <a href="account.html">личный кабинет</a>.</div>
-  <form id="add-form" class="panel panel-wide">
-<label>Адрес сервера (IP): <input id="f-address" required placeholder="play.example.com:25565"></label>
-<label>Название сервера: <input id="f-name" required placeholder="Мой крутой сервер"></label>
-<label>Версия: <input id="f-version" list="verlist" placeholder="1.18"><datalist id="verlist"><option>1.21</option><option>1.20</option><option>1.19</option><option>1.18</option><option>1.17.1</option><option>1.16.5</option><option>1.12.2</option><option>1.8.9</option><option>ПЕ 1.20</option><option>ПЕ 1.18</option></datalist></label>
-<label>Краткое описание: <textarea id="f-desc" rows="3" placeholder="Выживание, мини-игры, без привата"></textarea></label>
-<label>Теги (через запятую): <input id="f-tags" placeholder="Выживание, PvP, Экономика"></label>
-<label>Ссылка на баннер: <input id="f-banner" placeholder="https://site.ru/banner.png"></label>
-<label>Ссылка на аватарку: <input id="f-icon" placeholder="https://site.ru/icon.png"></label>
-  <button class="btn green">Добавить сервер</button>
-  <div id="add-msg"></div>
-  </form>
-</main>
+<body>
+<div class="header"><div class="hwrap"><a class="brand" href="index.html"><span class="logo">🎮</span>MC Мониторинг</a><nav id="nav"></nav></div></div>
+<div class="wrap">
+<h1>Добавить сервер</h1>
+<div id="need-login" style="display:none">
+  <div class="note">Чтобы добавить сервер, нужно войти в личный кабинет. <a href="login.html">Войти</a> или <a href="login.html?mode=reg">зарегистрироваться</a>.</div>
+</div>
+<div id="form-box" class="edit-card frm">
+  <label>Адрес сервера (IP)</label>
+  <input id="f-ip" placeholder="mc.example.com:25565">
+  <label>Название</label>
+  <input id="f-name" placeholder="Мой крутой сервер">
+  <label>Версия</label>
+  <select id="f-version"></select>
+  <label>Краткое описание</label>
+  <textarea id="f-desc" placeholder="О чём ваш сервер"></textarea>
+  <label>Ссылка на баннер (необязательно)</label>
+  <input id="f-banner" placeholder="https://...">
+  <label>Ссылка на аватарку (необязательно)</label>
+  <input id="f-avatar" placeholder="https://...">
+  <div class="msg" id="add-msg"></div>
+  <button class="btn-green" onclick="submitAdd()">Добавить сервер</button>
+</div>
+</div>
+<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>
+<script>initAdd();</script>
 </body>
 </html>
