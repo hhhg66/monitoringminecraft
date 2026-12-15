@@ -4,8 +4,8 @@
 // скопируй "Project URL" и "anon public key" и вставь ниже.
 // Пока тут стоят заглушки — сайт покажет предупреждение вверху.
 // ============================================================
-const SUPABASE_URL = "ВСТАВЬ_СЮДА_URL";
-const SUPABASE_ANON_KEY = "ВСТАВЬ_СЮДА_АНОНИМНЫЙ_КЛЮЧ";
+const SUPABASE_URL = "https://zreodsvcahvkbfleakmk.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_BAJvPLTWuUEghUvKiS3enQ_82jz_voi";
 
 let sb = null;
 try {
