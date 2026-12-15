@@ -3,39 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сервера Майнкрафт — мониторинг серверов Minecraft</title>
+<title>Сервера Майнкрафт — Топ</title>
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body data-page="index">
-<div id="cfg-banner" class="cfg-warn">&#9888; База данных не подключена: открой файл app.js и вставь туда URL и ключ из Supabase.</div>
-<header class="topbar">
-  <div class="wrap header-in">
-    <a class="logo" href="index.html">&#11041; Сервера Minecraft</a>
-    <nav class="menu">
-      <a href="new.html">Новые сервера</a>
-      <a href="add.html">Добавить сервер</a>
-      <a href="index.html">Топ серверов</a>
-      <a href="login.html" id="nav-login">Вход в ЛК</a>
-      <a href="account.html" id="nav-account" hidden>Личный кабинет</a>
-      <a href="#" id="nav-logout" hidden>Выйти</a>
-      <a class="gold" href="https://www.minecraft.net/ru-ru" target="_blank">Скачать Майнкрафт</a>
-    </nav>
-  </div>
-</header>
-<main class="wrap">
-  <h1>Сервера Майнкрафт</h1>
-  <p class="intro">Мониторинг серверов Minecraft (майнкрафт) на ПК, рейтинг и ТОП, список лучших серверов Minecraft для игры онлайн: ip адреса, найти или подобрать бесплатный сервер по модам, статистика сервера.</p>
-  <h2>Версии</h2>
-  <div id="versions" class="chips"></div>
-  <h2>Теги</h2>
-  <div id="tags" class="chips"></div>
-  <h2 class="center">Мониторинг серверов Minecraft</h2>
-  <table class="stable">
-    <thead><tr><th>№</th><th>Сервер</th><th>Баннер</th><th>Игроков</th><th>Версия</th><th>Рейтинг</th></tr></thead>
-    <tbody id="server-rows"><tr><td colspan="6" class="muted">Загружаем…</td></tr></tbody>
-  </table>
-</main>
+<body>
+<header><div class="logo">🎮 MC Мониторинг</div><nav id="mainMenu"></nav></header>
+<main>
+<div id="dbWarning" class="warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
+<h1>Сервера Майнкрафт</h1>
+<div class="sub">Рейтинг серверов по голосам игроков. Онлайн обновляется в реальном времени.</div>
+<div class="filterbar" id="versionBar"></div>
+<div class="filterbar" id="tagBar"></div>
+<div id="serverArea"><div class="loading">Загружаю сервера…</div></div></main>
+<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+  await initHeader();
+  await initServerList("serverArea", "versionBar", "tagBar", "table");
+});
+</script>
 </body>
 </html>
