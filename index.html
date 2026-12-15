@@ -1,28 +1,43 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сервера Майнкрафт — Топ</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сервера Майнкрафт</title>
 <link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header><div class="logo">🎮 MC Мониторинг</div><nav id="mainMenu"></nav></header>
+<header>
+  <div class="logo">Сервера <span>Майнкрафт</span></div>
+  <nav><a href="index.html" class="active">Сервера</a><a href="new.html" class="">Новые</a><a href="add.html" class="">Добавить</a><span id="auth-area"></span></nav>
+</header>
 <main>
-<div id="dbWarning" class="warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
+  <div id="db-warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
 <h1>Сервера Майнкрафт</h1>
-<div class="sub">Рейтинг серверов по голосам игроков. Онлайн обновляется в реальном времени.</div>
-<div class="filterbar" id="versionBar"></div>
-<div class="filterbar" id="tagBar"></div>
-<div id="serverArea"><div class="loading">Загружаю сервера…</div></div></main>
-<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<p class="subtitle">Топ серверов по голосам игроков. Голосуй за любимые сервера!</p>
+<div class="table-controls">
+  <input type="text" id="search-input" placeholder="Поиск по названию или тегам..." style="flex:1;min-width:200px">
+  <select id="ver-filter">
+    <option value="">Все версии</option>
+    <option>1.21+</option><option>1.20+</option><option>1.19+</option>
+    <option>1.16+</option><option>1.12+</option><option>1.8+</option>
+  </select>
+</div>
+<table class="servers-table">
+  <thead>
+    <tr><th>№</th><th>Название</th><th>Описание</th><th>Версия</th><th>Адрес</th><th>Голоса</th><th></th></tr>
+  </thead>
+  <tbody id="servers-body">
+    <tr><td colspan="7" class="empty">Загрузка...</td></tr>
+  </tbody>
+</table>
+</main>
+<footer>Сервера Майнкрафт — мониторинг серверов · Сервера Майнкрафт</footer>
 <script src="app.js"></script>
 <script>
-document.addEventListener("DOMContentLoaded", async function () {
-  await initHeader();
-  await initServerList("serverArea", "versionBar", "tagBar", "table");
-});
+document.getElementById("search-input").addEventListener("input", loadServersList);
+document.getElementById("ver-filter").addEventListener("change", loadServersList);
 </script>
 </body>
 </html>

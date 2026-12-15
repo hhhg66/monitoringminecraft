@@ -1,65 +1,34 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Регистрация</title>
 <link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header><div class="logo">🎮 MC Мониторинг</div><nav id="mainMenu"></nav></header>
+<header>
+  <div class="logo">Сервера <span>Майнкрафт</span></div>
+  <nav><a href="index.html" class="">Сервера</a><a href="new.html" class="">Новые</a><a href="add.html" class="">Добавить</a><span id="auth-area"></span></nav>
+</header>
 <main>
-<div id="dbWarning" class="warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
+  <div id="db-warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
 <h1>Регистрация</h1>
-<div class="sub">Создай аккаунт — он понадобится, чтобы голосовать и управлять своими серверами.</div>
-<div class="form">
-  <label>Никнейм *</label>
-  <input id="username" placeholder="Придумай ник">
-  <label>Email *</label>
-  <input id="email" type="email" placeholder="you@example.com">
-  <label>Пароль * (минимум 6 символов)</label>
-  <input id="password" type="password" placeholder="••••••••">
-  <div id="msg" class="msg"></div>
-  <button id="regBtn">Зарегистрироваться</button>
-  <div class="switch">Уже есть аккаунт? <a href="login.html">Войти</a></div>
-</div></main>
-<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<form class="form-panel" onsubmit="return doRegister(event)">
+  <label for="reg-nick">Ник в игре</label>
+  <input type="text" id="reg-nick" style="width:100%">
+  <label for="reg-email">Почта</label>
+  <input type="email" id="reg-email" style="width:100%" required>
+  <label for="reg-pass">Пароль (минимум 6 символов)</label>
+  <input type="password" id="reg-pass" style="width:100%" minlength="6" required>
+  <p style="margin-top:18px"><button type="submit" class="btn">Зарегистрироваться</button></p>
+  <div class="auth-msg" id="auth-msg"></div>
+  <div class="form-note">Уже есть аккаунт? <a href="login.html">Войти</a></div>
+</form>
+</main>
+<footer>Сервера Майнкрафт — мониторинг серверов · Регистрация</footer>
 <script src="app.js"></script>
-<script>
-document.addEventListener("DOMContentLoaded", async function () {
-  await initHeader();
-  const btn = document.getElementById("regBtn");
-  btn.onclick = async function () {
-    const msg = document.getElementById("msg");
-    msg.className = "msg";
-    if (!sb) { msg.className = "msg err"; msg.textContent = "База данных не подключена."; return; }
-    const username = document.getElementById("username").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    if (!username || !email || password.length < 6) {
-      msg.className = "msg err";
-      msg.textContent = "Заполни все поля, пароль — минимум 6 символов.";
-      return;
-    }
-    btn.disabled = true; btn.textContent = "Регистрирую…";
-    const { data, error } = await sb.auth.signUp({ email: email, password: password });
-    if (error) {
-      btn.disabled = false; btn.textContent = "Зарегистрироваться";
-      msg.className = "msg err"; msg.textContent = error.message;
-      return;
-    }
-    if (data.user) {
-      await sb.from("profiles").upsert({ id: data.user.id, username: username });
-    }
-    if (!data.session) {
-      msg.className = "msg ok";
-      msg.textContent = "Аккаунт создан! Подтверди почту (если пришло письмо) и войди.";
-      return;
-    }
-    location.href = "account.html";
-  };
-});
-</script>
+
 </body>
 </html>
