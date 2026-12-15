@@ -1,227 +1,205 @@
-
 :root {
-  --bg: #1b2431;
-  --bg2: #232f40;
-  --panel: #2a3a4f;
-  --panel2: #33455e;
-  --text: #e8eef7;
-  --muted: #9fb2c8;
-  --accent: #4fc35b;
-  --accent-dark: #3da349;
-  --danger: #e05656;
-  --link: #6db3f2;
-  --border: #3b4f6b;
+  --header-bg: #2b2b2b;       /* Тёмно-серая шапка как на скрине */
+  --header-text: #ffffff;
+  --bg-body: #f4f4f4;         /* Светло-серый фон страницы */
+  --card-bg: #ffffff;         /* Белые карточки */
+  --text-main: #333333;
+  --btn-primary: #2ecc71;     /* Ярко-зелёный как на скринах */
+  --btn-hover: #27ae60;
+  --border-color: #dddddd;
+  --input-bg: #ffffff;
 }
-* { box-sizing: border-box; }
-body {
+
+* {
+  box-sizing: border-box;
   margin: 0;
-  font-family: "Segoe UI", Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
+  padding: 0;
 }
-a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  line-height: 1.6;
+}
 
 /* Шапка */
 header {
-  background: var(--bg2);
-  border-bottom: 2px solid var(--accent);
-  padding: 14px 24px;
+  background-color: var(--header-bg);
+  color: var(--header-text);
+  padding: 1rem 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
 }
+
 .logo {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.5px;
-}
-.logo span { color: var(--text); }
-nav {
+  font-weight: bold;
+  font-size: 1.2rem;
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
   align-items: center;
+  gap: 10px;
 }
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+}
+
 nav a {
-  color: var(--text);
-  padding: 8px 14px;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 14px;
+  color: var(--header-text);
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s;
 }
-nav a:hover { background: var(--panel); text-decoration: none; }
-nav a.active { background: var(--accent); color: #10240f; }
 
-main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
-h1 { font-size: 26px; margin: 0 0 6px; color: var(--text); }
-.subtitle { color: var(--muted); margin: 0 0 20px; }
+nav a:hover {
+  opacity: 0.8;
+}
 
-/* Предупреждение о базе */
-#db-warning {
-  display: none;
-  background: #4a2f2f;
-  border: 1px solid var(--danger);
-  color: #ffd9d9;
-  padding: 10px 16px;
+/* Основной контейнер */
+.container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+/* Карточки и формы */
+.card {
+  background: var(--card-bg);
+  padding: 2rem;
   border-radius: 8px;
-  margin-bottom: 16px;
-  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border-color);
+}
+
+/* Формы входа/регистрации */
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--input-bg);
+  font-size: 1rem;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--btn-primary);
+  box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
 }
 
 /* Кнопки */
-.btn {
-  display: inline-block;
-  background: var(--accent);
-  color: #10240f;
+button, .btn {
+  background-color: var(--btn-primary);
+  color: white;
   border: none;
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-size: 14px;
-  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: 4px;
   cursor: pointer;
-  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 0.2s, transform 0.1s;
 }
-.btn:hover { background: var(--accent-dark); }
-.btn-small { padding: 6px 12px; font-size: 13px; }
-.btn-danger { background: var(--danger); color: #fff; }
-.btn-danger:hover { background: #c04545; }
-.btn-secondary { background: var(--panel2); color: var(--text); }
-.btn-secondary:hover { background: var(--border); }
 
-/* Таблица серверов */
-.table-controls {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
+button:hover, .btn:hover {
+  background-color: var(--btn-hover);
+  transform: translateY(-1px);
 }
-input, select, textarea {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 14px;
-  font-family: inherit;
-}
-input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); }
-textarea { resize: vertical; min-height: 80px; }
-label { display: block; margin: 12px 0 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
 
-table.servers-table {
+button:active, .btn:active {
+  transform: translateY(0);
+}
+
+/* Таблицы */
+table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--panel);
-  border-radius: 10px;
+  background: var(--card-bg);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  border-radius: 8px;
   overflow: hidden;
 }
-.servers-table th {
-  background: var(--panel2);
-  color: var(--muted);
+
+th, td {
+  padding: 12px 15px;
   text-align: left;
-  padding: 10px 12px;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border-color);
 }
-.servers-table td {
-  padding: 12px;
-  border-top: 1px solid var(--border);
-  font-size: 14px;
-  vertical-align: top;
-}
-.servers-table .name-cell { font-weight: 700; color: var(--accent); }
-.servers-table .desc-cell { color: var(--muted); max-width: 320px; }
-.addr {
-  cursor: pointer;
-  font-family: Consolas, monospace;
-  background: var(--bg2);
-  padding: 3px 8px;
-  border-radius: 5px;
-  font-size: 13px;
-}
-.addr:hover { background: var(--border); }
-.empty { color: var(--muted); text-align: center; padding: 24px !important; }
-.vote-btn { white-space: nowrap; }
-.vote-btn.voted { background: var(--panel2); color: var(--accent); }
 
-/* Карточки новых серверов */
-#new-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-  margin-top: 16px;
-}
-.server-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
-}
-.card-title { font-size: 17px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
-.card-badge {
-  display: inline-block;
-  background: rgba(79,195,91,0.15);
-  color: var(--accent);
-  font-size: 12px;
+th {
+  background-color: #f8f9fa;
+  color: #555;
   font-weight: 600;
-  border-radius: 20px;
-  padding: 3px 10px;
-  margin-bottom: 10px;
-}
-.card-desc { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
-.card-meta { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
-.card-tags { margin-top: 8px; }
-.tag {
-  display: inline-block;
-  background: var(--panel2);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 12px;
-  border-radius: 20px;
-  padding: 2px 10px;
-  margin: 2px 4px 2px 0;
 }
 
-/* Формы */
-.form-panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-  max-width: 520px;
+tr:hover {
+  background-color: #f1f1f1;
 }
-.auth-msg { margin-top: 12px; color: var(--accent); font-size: 14px; min-height: 18px; }
-.form-note { color: var(--muted); font-size: 13px; margin-top: 14px; }
 
-/* Кабинет */
-.my-server {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px 16px;
-  margin-bottom: 12px;
-}
-.my-server-head {
+/* Карточки серверов (на странице "Новые") */
+.server-card {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
+  padding: 15px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--card-bg);
 }
-.my-server-actions { display: flex; gap: 8px; }
-#account-auth { display: none; }
 
-footer {
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  text-align: center;
-  padding: 20px;
-  font-size: 13px;
+.server-card:last-child {
+  border-bottom: none;
+}
+
+.server-avatar {
+  width: 50px;
+  height: 50px;
+  background-color: #eee;
+  border-radius: 50%;
+  margin-right: 15px;
+  flex-shrink: 0;
+}
+
+.server-info h3 {
+  margin: 0 0 5px 0;
+  font-size: 1.1rem;
+}
+
+.server-info p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.server-actions button {
+  margin-left: 10px;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+}
+
+/* Адаптив */
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  nav ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 1rem;
+  }
 }
