@@ -1,106 +1,279 @@
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Verdana,Arial,sans-serif;background:#f4f6f8;color:#333}
-body.loginbg{background:linear-gradient(160deg,#6db33f 0%,#8bc34a 60%,#a2cf6e 100%)}
-a{color:#2a7ab8;text-decoration:none}
-a:hover{text-decoration:underline}
-.topbar{background:#2f2f2f;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.tbar{max-width:1020px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:8px;color:#fff;font-weight:bold;font-size:19px}
-.logo:hover{text-decoration:none}
-.logo svg{width:26px;height:26px}
-nav{margin-left:auto;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.tlink{color:#ddd;padding:7px 12px;border-radius:4px;font-size:14px}
-.tlink:hover{background:#3a3a3a;text-decoration:none}
-.tlink.act{background:#454545;color:#fff}
-.tdis{color:#f7d51d;font-weight:bold;font-size:14px;padding:7px 10px;cursor:default}
-.tlink.out{color:#f2a0a0}
-.wrap{max-width:1020px;margin:0 auto;padding:24px 16px 40px}
-h1{font-size:26px;margin-bottom:8px;font-weight:600}
-h2{font-size:19px;margin:18px 0 10px;font-weight:600}
-h2.center{text-align:center}
-h1.center{text-align:center;margin:18px 0 10px}
-.intro{color:#555;font-size:14px;margin-bottom:16px;line-height:1.5}
-.center{text-align:center}
-.foot{max-width:1020px;margin:0 auto;padding:20px 16px;color:#999;font-size:13px;text-align:center}
-/* фильтры */
-.chips{margin:10px 0 18px;line-height:2}
-.chiplabel{color:#666;font-size:13px;margin-right:6px}
-.chip{display:inline-block;padding:2px 8px;margin:2px 3px 2px 0;border:1px solid #cfd8de;border-radius:3px;background:#fff;color:#2a7ab8;font-size:12px;cursor:pointer;user-select:none}
-.chip:hover{background:#eaf3fa}
-.chip.act{background:#2a7ab8;border-color:#2a7ab8;color:#fff}
-/* таблица */
-.stable{width:100%;border-collapse:collapse;background:#fff;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.stable th{background:#f0f3f5;text-align:left;padding:10px 12px;border-bottom:2px solid #e2e7eb;font-weight:600}
-.stable td{padding:10px 12px;border-bottom:1px solid #eef1f4;vertical-align:top}
-.stable tr:hover td{background:#fafcfd}
-.sname{color:#2a7ab8;font-weight:bold;cursor:pointer}
-.sdesc{color:#777;font-size:12px;margin-top:3px}
-.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;color:#fff}
-.badge.on{background:#5cb85c}
-.badge.off{background:#d9534f}
-.pl{color:#3c9a3c;font-style:italic;font-size:12px}
-.ver{color:#2a7ab8;font-style:italic;font-size:13px}
-.ipbox{border:1px solid #d5dde2;border-radius:4px;background:#fff;padding:4px 10px;display:inline-block;font-size:13px;color:#444}
-.btn{display:inline-block;border:none;border-radius:4px;padding:8px 16px;font-size:14px;cursor:pointer;background:#5cb85c;color:#fff}
-.btn:hover{background:#4cae4c}
-.btn.blue{background:#6ca9d5}
-.btn.blue:hover{background:#5b9cc9}
-.btn.mini{padding:4px 10px;font-size:12px}
-.btn.gray{background:#9aa5ad}
-.btn.gray:hover{background:#88929a}
-.likebtn{background:none;border:none;cursor:pointer;font-size:14px;color:#888;padding:4px 6px}
-.likebtn.on{color:#e05555}
-/* карточки серверов */
-.newcard{display:flex;align-items:center;gap:14px;background:#fff;border-radius:4px;padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.08);flex-wrap:wrap}
-.avatar{width:56px;height:56px;border-radius:50%;background:#eef1f4;flex-shrink:0;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:10px}
-.nct{flex:1 1 320px;min-width:260px}
-.ncname{font-size:18px;font-weight:bold;color:#333}
-.ncmeta{margin-top:6px;font-size:13px;color:#666;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ncright{margin-left:auto;display:flex;align-items:center;gap:10px}
-.ncbadge{background:#5cb85c;color:#fff;font-size:13px;font-weight:bold;padding:6px 14px;border-radius:4px;white-space:nowrap}
-.ago{color:#999;font-size:12px}
-/* страница сервера */
-.scard{background:#fff;border-radius:4px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:18px}
-.statrow{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap}
-.statrow div b{display:block;font-size:20px;color:#333}
-.statrow div span{font-size:12px;color:#888}
-.comment{border-top:1px solid #eef1f4;padding:10px 0}
-.cmeta{font-size:12px;color:#999}
-.ctext{font-size:14px;margin-top:3px}
-input,textarea,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid #d5dde2;border-radius:4px;background:#fff;color:#333;outline:none}
-input:focus,textarea:focus{border-color:#8bc34a}
-/* форма добавления */
-.addform{display:flex;gap:8px;justify-content:center;align-items:flex-start;margin:26px 0 8px;flex-wrap:wrap}
-.addform input{width:280px}
-.addstate{width:100%;text-align:center;margin-top:10px}
-.err{color:#c0392b;background:#fdecea;border:1px solid #f5c6c2;border-radius:4px;padding:9px 14px;display:inline-block;font-size:14px}
-.ok{color:#2c7a2c;background:#eaf7ea;border:1px solid #bfe3bf;border-radius:4px;padding:9px 14px;display:inline-block;font-size:14px}
-.wait{color:#8a6d3b;font-size:14px}
-.addhelp{max-width:820px;margin:26px auto 0;font-size:14px;color:#555;line-height:1.55}
-.bluet{color:#2a7ab8}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;margin-bottom:20px}
-.cols b{font-size:16px;color:#333;display:block;margin-bottom:5px}
-@media(max-width:640px){.cols{grid-template-columns:1fr}}
-/* вход */
-.login-card{max-width:400px;margin:30px auto;background:#fff;border-radius:8px;padding:26px 28px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
-.login-card h1{font-size:22px;text-align:center;margin-bottom:16px}
-.tabs{display:flex;gap:6px;margin-bottom:16px}
-.tab{flex:1;text-align:center;padding:9px;border-radius:4px;cursor:pointer;font-size:14px;background:#eef1f4;color:#666}
-.tab.act{background:#5cb85c;color:#fff}
-.frow{margin-bottom:12px}
-.frow input{width:100%}
-.frow label{display:block;font-size:13px;color:#666;margin-bottom:4px}
-.codebox{background:#fff8d6;border:1px solid #f0e2a0;border-radius:4px;padding:10px 12px;font-size:14px;margin-bottom:12px;color:#7a6420}
-.wide{width:100%}
-.vkbtn{width:100%;margin-top:10px;background:#4c75a3}
-.vkbtn:hover{background:#3f6289}
-.note{font-size:12px;color:#999;text-align:center;margin-top:12px}
-/* мои сервера */
-.mycard{background:#fff;border-radius:4px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.editform{border-top:1px dashed #dfe5ea;margin-top:12px;padding-top:12px}
-.editform .frow{max-width:420px}
-.tagpick{line-height:2;font-size:12px}
-.tagpick .chip.sel{background:#5cb85c;border-color:#5cb85c;color:#fff}
-.copycnt{font-size:12px;color:#999;margin-top:4px}
-.empty{color:#888;font-size:14px;background:#fff;border-radius:4px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}
-/* люди-иконки */
+/* ===== СЕРВЕРА MINECRAFT — полный стиль ===== */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f4f6f8;
+  color: #2b2f33;
+  min-height: 100vh;
+}
+
+a { color: #2f7fd1; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.wrap { max-width: 1050px; margin: 0 auto; padding: 20px 16px 60px; }
+
+h1 { font-size: 28px; margin-bottom: 10px; }
+h2 { font-size: 20px; margin: 22px 0 10px; }
+.center { text-align: center; }
+.intro { color: #5a6470; margin-bottom: 18px; line-height: 1.5; }
+
+/* ===== ШАПКА ===== */
+.topbar {
+  background: #2b2b2b;
+  color: #fff;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Логотип: квадратик вместо картинки с лупой */
+.topbar img,
+.topbar .logo img {
+  display: none !important;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+  font-size: 18px;
+  color: #fff !important;
+  white-space: nowrap;
+}
+.brand:hover { text-decoration: none; }
+
+.brand::before,
+.logo::before {
+  content: "";
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background:
+    linear-gradient(0deg, #7dbb42 0 40%, transparent 40%),
+    linear-gradient(0deg, #8a5a33 0 100%),
+    #8a5a33;
+  background-color: #8a5a33;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.4);
+  flex-shrink: 0;
+}
+
+.menu { display: flex; align-items: center; gap: 4px; margin-left: 10px; flex-wrap: wrap; }
+
+.menu a {
+  color: #cfcfcf;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.menu a:hover { color: #fff; background: #3a3a3a; text-decoration: none; }
+.menu a.active { color: #fff; background: #444; }
+
+.menu a.dl {
+  color: #ffd83d;
+  font-weight: bold;
+}
+.menu a.dl:hover { background: #3a3a3a; }
+
+/* ===== ФИЛЬТРЫ-ЧИПСЫ ===== */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+
+.chip {
+  background: #fff;
+  border: 1px solid #d7dde4;
+  border-radius: 16px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  color: #4a5460;
+}
+.chip:hover { border-color: #9fb4c8; }
+.chip.on { background: #2f7fd1; border-color: #2f7fd1; color: #fff; }
+
+/* ===== ТАБЛИЦА ===== */
+.stable { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+.stable th {
+  background: #eef2f6;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #5a6470;
+  border-bottom: 2px solid #dde3ea;
+}
+.stable td { padding: 10px 12px; border-bottom: 1px solid #eef1f4; font-size: 14px; vertical-align: middle; }
+.stable tr:hover td { background: #f8fafc; }
+
+.ipbox {
+  background: #f4f6f8;
+  border: 1px solid #dde3ea;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ipbox:hover { border-color: #2f7fd1; color: #2f7fd1; }
+
+.online { color: #2e9e44; font-weight: bold; }
+.offline { color: #c94a4a; font-weight: bold; }
+
+/* ===== КАРТОЧКИ СЕРВЕРОВ ===== */
+.scard {
+  background: #fff;
+  border: 1px solid #e2e7ec;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.scard .ava { width: 64px; height: 64px; border-radius: 6px; background: #eef2f6; flex-shrink: 0; object-fit: cover; }
+.scard .body { flex: 1; min-width: 0; }
+.scard .sname { font-weight: bold; font-size: 17px; }
+.scard .smeta { color: #6b7480; font-size: 13px; margin-top: 4px; }
+
+.badge-new {
+  display: inline-block;
+  background: #2e9e44;
+  color: #fff;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+.guys { display: flex; gap: 3px; margin-top: 8px; }
+.guy { width: 12px; height: 16px; background: #5ec24a; border-radius: 3px 3px 0 0; position: relative; }
+.guy::before { content: ""; position: absolute; top: -5px; left: 3px; width: 6px; height: 6px; background: #5ec24a; border-radius: 50%; }
+
+.like-btn { cursor: pointer; user-select: none; }
+.like-btn.on { color: #2f7fd1; font-weight: bold; }
+
+/* ===== КНОПКИ ===== */
+.btn {
+  display: inline-block;
+  border: none;
+  border-radius: 4px;
+  padding: 9px 18px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn.blue { background: #2f7fd1; color: #fff; }
+.btn.blue:hover { background: #256cb4; }
+.btn.green { background: #2e9e44; color: #fff; }
+.btn.green:hover { background: #258538; }
+.btn.gray { background: #e4e9ee; color: #4a5460; }
+.btn.gray:hover { background: #d6dde4; }
+
+/* ===== ФОРМЫ ===== */
+input, textarea, select {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 9px 12px;
+  border: 1px solid #ccd4dc;
+  border-radius: 4px;
+  background: #fff;
+  color: #2b2f33;
+}
+input:focus, textarea:focus { outline: none; border-color: #2f7fd1; }
+
+/* ===== СТРАНИЦА ДОБАВЛЕНИЯ ===== */
+.addform { display: flex; gap: 10px; justify-content: center; margin: 30px 0 10px; flex-wrap: wrap; }
+.addform input { width: 260px; }
+#addstate { text-align: center; margin: 10px 0; font-size: 14px; }
+#addstate.err { color: #c94a4a; font-weight: bold; }
+#addstate.ok { color: #2e9e44; font-weight: bold; }
+
+.addhelp h2 { color: #2f7fd1; font-size: 19px; margin-top: 34px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; }
+.cols > div { font-size: 14px; color: #5a6470; line-height: 1.5; }
+.cols b { display: block; color: #2b2f33; font-size: 16px; margin-bottom: 4px; }
+
+/* ===== ВХОД В ЛК (зелёный фон) ===== */
+.loginbg { background: linear-gradient(160deg, #d9efe0 0%, #bfe3c8 55%, #a9d9b6 100%); }
+
+.login-card {
+  max-width: 420px;
+  margin: 40px auto;
+  background: #fff;
+  border-radius: 10px;
+  padding: 28px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.10);
+}
+.login-card h1 { text-align: center; font-size: 22px; margin-bottom: 18px; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #eef2f6;
+  color: #4a5460;
+  font-size: 14px;
+  font-weight: bold;
+}
+.tab.on { background: #2f7fd1; color: #fff; }
+
+.login-card input { width: 100%; margin-bottom: 12px; }
+.login-card .btn { width: 100%; }
+
+.vk-btn {
+  width: 100%;
+  margin-top: 10px;
+  text-align: center;
+  padding: 10px;
+  border-radius: 4px;
+  background: #0077ff;
+  color: #fff !important;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+}
+.vk-btn:hover { background: #0066dd; text-decoration: none; }
+
+.formmsg { font-size: 13px; margin: 8px 0; }
+.formmsg.err { color: #c94a4a; font-weight: bold; }
+.formmsg.ok { color: #2e9e44; font-weight: bold; }
+
+/* ===== КАБИНЕТ ===== */
+.myitem {
+  background: #fff;
+  border: 1px solid #e2e7ec;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.myitem .editform { display: none; margin-top: 12px; }
+.myitem .editform.open { display: block; }
+.myitem input, .myitem textarea { width: 100%; margin-bottom: 8px; }
+
+/* ===== ПОДВАЛ ===== */
+.foot {
+  text-align: center;
+  color: #8a94a0;
+  font-size: 13px;
+  padding: 24px 0;
+  border-top: 1px solid #e2e7ec;
+  margin-top: 30px;
+}
+
+/* ===== АДАПТИВ ===== */
+@media (max-width: 640px) {
+  .cols { grid-template-columns: 1fr; }
+  .topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; }
+  .scard { flex-direction: column; }
+}
