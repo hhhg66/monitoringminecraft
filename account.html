@@ -5,107 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Личный кабинет</title>
 <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header><div class="logo">🎮 MC Мониторинг</div><nav id="mainMenu"></nav></header>
-<main>
-<div id="dbWarning" class="warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
-<h1>Личный кабинет</h1>
-<div class="sub">Здесь ты становишься админом своего сервера: добавляешь его, редактируешь и удаляешь.</div>
-<div class="form">
-  <h3 style="color:#fff;margin-bottom:4px">Добавить свой сервер</h3>
-  <div class="hint">Этот сервер будет закреплён за твоим аккаунтом — редактировать его сможешь только ты.</div>
-  <label>Название *</label><input id="sName" placeholder="Название сервера">
-  <label>IP-адрес *</label><input id="sAddr" placeholder="play.example.ru">
-  <label>Версия *</label>
-  <select id="sVersion">
-    <option>1.21</option><option>1.20</option><option>1.19</option>
-    <option>1.18</option><option>1.17</option><option>1.16.5</option>
-    <option>1.12.2</option><option>1.8.9</option><option>Другая</option>
-  </select>
-  <label>Описание</label><textarea id="sDesc" rows="2"></textarea>
-  <label>Теги (через запятую)</label><input id="sTags" placeholder="анархия, выживание">
-  <label>Ссылка на баннер (картинка)</label><input id="sBanner" placeholder="https://...">
-  <label>Ссылка на аватарку</label><input id="sIcon" placeholder="https://...">
-  <div id="msg" class="msg"></div>
-  <button id="addBtn">Добавить сервер</button>
-</div>
-<h3 style="color:#fff;margin:28px 0 12px">Мои сервера</h3>
-<div id="myServers"><div class="loading">Загружаю…</div></div></main>
-<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body data-page="account">
+<div id="cfg-banner" class="cfg-warn">&#9888; База данных не подключена: открой файл app.js и вставь туда URL и ключ из Supabase.</div>
+<header class="topbar">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html">&#11041; Сервера Minecraft</a>
+    <nav class="menu">
+      <a href="new.html">Новые сервера</a>
+      <a href="add.html">Добавить сервер</a>
+      <a href="index.html">Топ серверов</a>
+      <a href="login.html" id="nav-login">Вход в ЛК</a>
+      <a href="account.html" id="nav-account" hidden>Личный кабинет</a>
+      <a href="#" id="nav-logout" hidden>Выйти</a>
+      <a class="gold" href="https://www.minecraft.net/ru-ru" target="_blank">Скачать Майнкрафт</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <h1>Личный кабинет</h1>
+  <div id="acc-auth" class="panel" hidden>
+    <p>Ты не вошёл в аккаунт. <a href="login.html">Войти</a> или <a href="register.html">зарегистрироваться</a>.</p>
+  </div>
+  <div id="acc-body" hidden>
+    <div class="panel panel-wide"><b>Ты вошёл как:</b> <span id="acc-email"></span></div>
+    <h2>Добавить свой сервер — ты станешь его владельцем</h2>
+    <form id="own-add" class="panel panel-wide">
+<label>Адрес сервера (IP): <input id="o-address" required placeholder="play.example.com:25565"></label>
+<label>Название сервера: <input id="o-name" required placeholder="Мой крутой сервер"></label>
+<label>Версия: <input id="o-version" list="verlist" placeholder="1.18"><datalist id="verlist"><option>1.21</option><option>1.20</option><option>1.19</option><option>1.18</option><option>1.17.1</option><option>1.16.5</option><option>1.12.2</option><option>1.8.9</option><option>ПЕ 1.20</option><option>ПЕ 1.18</option></datalist></label>
+<label>Краткое описание: <textarea id="o-desc" rows="3" placeholder="Выживание, мини-игры, без привата"></textarea></label>
+<label>Теги (через запятую): <input id="o-tags" placeholder="Выживание, PvP, Экономика"></label>
+<label>Ссылка на баннер: <input id="o-banner" placeholder="https://site.ru/banner.png"></label>
+<label>Ссылка на аватарку: <input id="o-icon" placeholder="https://site.ru/icon.png"></label>
+    <button class="btn green">Добавить сервер</button>
+    <div id="own-msg"></div>
+    </form>
+    <h2>Мои сервера</h2>
+    <div id="my-list"><p class="muted">Загружаем…</p></div>
+  </div>
+</main>
 <script src="app.js"></script>
-<script>
-document.addEventListener("DOMContentLoaded", async function () {
-  await initHeader();
-  if (!sb) { document.getElementById("myServers").innerHTML = ""; return; }
-  const user = await getCurrentUser();
-  if (!user) { location.href = "login.html"; return; }
-
-  async function loadMine() {
-    const box = document.getElementById("myServers");
-    const { data, error } = await sb.from("servers").select("*").eq("owner_id", user.id).order("created_at", { ascending: false });
-    if (error) { console.error(error); box.innerHTML = '<div class="msg err">Ошибка загрузки: ' + esc(error.message) + "</div>"; return; }
-    if (!data || !data.length) { box.innerHTML = '<div class="loading">У тебя пока нет своих серверов — добавь первый!</div>'; return; }
-    box.innerHTML = "";
-    data.forEach(function (s) {
-      const d = document.createElement("div");
-      d.className = "myserver";
-      d.innerHTML =
-        '<strong style="color:#fff">' + esc(s.name) + '</strong> <span class="srv-ip">' + esc(s.address) + "</span>" +
-        '<label>Название</label><input data-f="name" value="' + esc(s.name) + '">' +
-        '<label>Версия</label><input data-f="version" value="' + esc(s.version) + '">' +
-        '<label>Описание</label><textarea data-f="description" rows="2">' + esc(s.description) + "</textarea>" +
-        '<label>Теги</label><input data-f="tags" value="' + esc(s.tags) + '">' +
-        '<label>Баннер (ссылка)</label><input data-f="banner_url" value="' + esc(s.banner_url) + '">' +
-        '<label>Аватарка (ссылка)</label><input data-f="icon_url" value="' + esc(s.icon_url) + '">' +
-        '<div class="actions"><button data-save="' + s.id + '">Сохранить</button>' +
-        '<button class="danger" data-del="' + s.id + '">Удалить</button></div>';
-      box.appendChild(d);
-    });
-    box.querySelectorAll("[data-save]").forEach(function (b) {
-      b.onclick = async function () {
-        const wrap = b.closest(".myserver");
-        const upd = {};
-        wrap.querySelectorAll("[data-f]").forEach(function (inp) { upd[inp.getAttribute("data-f")] = inp.value; });
-        const { error } = await sb.from("servers").update(upd).eq("id", b.getAttribute("data-save")).eq("owner_id", user.id);
-        alert(error ? "Ошибка: " + error.message : "Сохранено!");
-        if (!error) loadMine();
-      };
-    });
-    box.querySelectorAll("[data-del]").forEach(function (b) {
-      b.onclick = async function () {
-        if (!confirm("Точно удалить сервер?")) return;
-        const { error } = await sb.from("servers").delete().eq("id", b.getAttribute("data-del")).eq("owner_id", user.id);
-        if (error) alert("Ошибка: " + error.message);
-        loadMine();
-      };
-    });
-  }
-
-  document.getElementById("addBtn").onclick = async function () {
-    const msg = document.getElementById("msg");
-    msg.className = "msg";
-    const name = document.getElementById("sName").value.trim();
-    const address = document.getElementById("sAddr").value.trim();
-    if (!name || !address) { msg.className = "msg err"; msg.textContent = "Заполни название и IP!"; return; }
-    const { error } = await sb.from("servers").insert({
-      owner_id: user.id,
-      name: name, address: address,
-      version: document.getElementById("sVersion").value,
-      description: document.getElementById("sDesc").value.trim(),
-      tags: document.getElementById("sTags").value.trim(),
-      banner_url: document.getElementById("sBanner").value.trim(),
-      icon_url: document.getElementById("sIcon").value.trim()
-    });
-    if (error) { msg.className = "msg err"; msg.textContent = error.code === "23505" ? "Такой сервер уже есть!" : error.message; return; }
-    msg.className = "msg ok"; msg.textContent = "Сервер добавлен! Ты его админ.";
-    ["sName","sAddr","sDesc","sTags","sBanner","sIcon"].forEach(function (id) { document.getElementById(id).value = ""; });
-    loadMine();
-  };
-
-  loadMine();
-});
-</script>
 </body>
 </html>
