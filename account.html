@@ -1,21 +1,20 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Личный кабинет</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="header"><div class="hwrap"><a class="brand" href="index.html"><span class="logo">🎮</span>MC Мониторинг</a><nav id="nav"></nav></div></div>
+<body data-page="account">
+<div class="topbar"><div class="header-in"><div id="mainMenu"></div></div></div>
 <div class="wrap">
 <h1>Личный кабинет</h1>
-<div class="small">Вы вошли как: <b id="whoami"></b> · <a href="#" onclick="logout();return false">Выйти</a></div>
-<h1>Мои сервера</h1>
-<div id="myServers"></div>
+<p>Вы вошли как <b id="accUser"></b>.</p>
+<h2>Мои сервера</h2>
+<div id="myList"><p class="muted">Загружаю…</p></div>
+<div class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</div>
 </div>
-<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>
-<script>initAccount();</script>
 </body>
 </html>

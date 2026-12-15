@@ -1,37 +1,31 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Добавить сервер</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="header"><div class="hwrap"><a class="brand" href="index.html"><span class="logo">🎮</span>MC Мониторинг</a><nav id="nav"></nav></div></div>
+<body data-page="add">
+<div class="topbar"><div class="header-in"><div id="mainMenu"></div></div></div>
 <div class="wrap">
 <h1>Добавить сервер</h1>
-<div id="need-login" style="display:none">
-  <div class="note">Чтобы добавить сервер, нужно войти в личный кабинет. <a href="login.html">Войти</a> или <a href="login.html?mode=reg">зарегистрироваться</a>.</div>
+<div id="addWarn" class="note" style="display:none">Чтобы добавить сервер, сначала <a href="login.html">войдите</a> или <a href="register.html">зарегистрируйтесь</a>.</div>
+<form id="addForm" class="panel panel-wide">
+  <label>Название сервера<input id="fName" placeholder="Например: Мой крутой сервер"></label>
+  <label>IP-адрес<input id="fIp" placeholder="Например: mc.example.com"></label>
+  <label>Описание (необязательно)<textarea id="fDesc" rows="3" placeholder="Расскажите, что на сервере"></textarea></label>
+  <div id="addErr" class="msg-err" style="display:none"></div>
+  <button class="btn green" type="submit">Добавить</button>
+  <a class="btn blue" href="index.html">Отмена</a>
+</form>
+<div id="addOk" class="panel panel-wide" style="display:none">
+  <p class="msg-ok"><b>Сервер добавлен!</b></p>
+  <p>Он появится в общем списке и на странице «Новые». Статус и онлайн подтянутся автоматически.</p>
+  <p><a class="btn green" href="index.html">На главную</a></p>
 </div>
-<div id="form-box" class="edit-card frm">
-  <label>Адрес сервера (IP)</label>
-  <input id="f-ip" placeholder="mc.example.com:25565">
-  <label>Название</label>
-  <input id="f-name" placeholder="Мой крутой сервер">
-  <label>Версия</label>
-  <select id="f-version"></select>
-  <label>Краткое описание</label>
-  <textarea id="f-desc" placeholder="О чём ваш сервер"></textarea>
-  <label>Ссылка на баннер (необязательно)</label>
-  <input id="f-banner" placeholder="https://...">
-  <label>Ссылка на аватарку (необязательно)</label>
-  <input id="f-avatar" placeholder="https://...">
-  <div class="msg" id="add-msg"></div>
-  <button class="btn-green" onclick="submitAdd()">Добавить сервер</button>
+<div class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</div>
 </div>
-</div>
-<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>
-<script>initAdd();</script>
 </body>
 </html>

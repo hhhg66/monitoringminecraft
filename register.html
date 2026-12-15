@@ -1,40 +1,24 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Регистрация</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="header"><div class="hwrap"><a class="brand" href="index.html"><span class="logo">🎮</span>MC Мониторинг</a><nav id="nav"></nav></div></div>
-<div class="auth-bg">
-  <div class="auth-card">
-    <div class="auth-inner">
-      <h2 id="authTitle">Войти</h2>
-      <label>Почта</label>
-      <input id="email" placeholder="you@example.com">
-      <label>Пароль</label>
-      <input id="pass" type="password">
-      <div id="reg2" style="display:none">
-        <label>Повторите пароль</label>
-        <input id="pass2" type="password">
-      </div>
-      <div class="remline">
-        <span class="toggle" id="rem" onclick="toggleRem()"></span>
-        <span>Запомнить меня</span>
-        <a class="frg" href="#" onclick="forgot();return false">Забыли пароль?</a>
-      </div>
-      <div class="msg" id="authMsg"></div>
-      <button class="btn-blue" id="authBtn" onclick="submitAuth()">Войти</button>
-      <div class="soc">Или через:</div>
-      <button class="bsoc">G</button>
-      <div class="regline" id="regline">Ещё не зарегистрированы? <a href="#" onclick="switchMode();return false">Регистрация</a></div>
-    </div>
-  </div>
+<body data-page="register">
+<div class="topbar"><div class="header-in"><div id="mainMenu"></div></div></div>
+<div class="login-card">
+<h1>Регистрация</h1>
+<form id="regForm">
+  <label>Ник<input id="rUser"></label>
+  <label>Пароль<input id="rPass" type="password"></label>
+  <label>Повторите пароль<input id="rPass2" type="password"></label>
+  <div id="regErr" class="msg-err" style="display:none"></div>
+  <button class="btn green" type="submit">Зарегистрироваться</button>
+  <a href="login.html">Уже есть аккаунт? Войти</a>
+</form>
 </div>
-<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>
-<script>initLogin();switchMode(true);</script>
 </body>
 </html>
