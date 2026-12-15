@@ -1,41 +1,65 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Добавить сервер</title>
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header>
-  <div class="logo">Сервера <span>Майнкрафт</span></div>
-  <nav><a href="index.html" class="">Сервера</a><a href="new.html" class="">Новые</a><a href="add.html" class="active">Добавить</a><span id="auth-area"></span></nav>
-</header>
+<header><div class="logo">🎮 MC Мониторинг</div><nav id="mainMenu"></nav></header>
 <main>
-  <div id="db-warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
+<div id="dbWarning" class="warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
 <h1>Добавить сервер</h1>
-<p class="subtitle">Добавь сервер в общий список. Хочешь редактировать его и быть админом — добавляй через Личный кабинет.</p>
-<form class="form-panel" onsubmit="return addServerPublic(event)">
-  <label for="srv-name">Название сервера *</label>
-  <input type="text" id="srv-name" style="width:100%" placeholder="Мой крутой сервер" required>
-  <label for="srv-addr">Адрес (IP) *</label>
-  <input type="text" id="srv-addr" style="width:100%" placeholder="play.example.ru" required>
-  <label for="srv-ver">Версия</label>
-  <select id="srv-ver" style="width:100%">
-    <option>1.21+</option><option selected>1.20+</option><option>1.19+</option>
-    <option>1.16+</option><option>1.12+</option><option>1.8+</option>
+<div class="sub">Просто добавь сервер в список мониторинга — владельцем он не станет. Чтобы получить доступ к редактированию, добавь сервер через Личный кабинет.</div>
+<div class="form">
+  <label>Название сервера *</label>
+  <input id="sName" placeholder="Например: My Survival Server">
+  <label>IP-адрес *</label>
+  <input id="sAddr" placeholder="Например: play.example.ru">
+  <label>Версия *</label>
+  <select id="sVersion">
+    <option>1.21</option><option>1.20</option><option>1.19</option>
+    <option>1.18</option><option>1.17</option><option>1.16.5</option>
+    <option>1.12.2</option><option>1.8.9</option><option>Другая</option>
   </select>
-  <label for="srv-tags">Теги (через запятую)</label>
-  <input type="text" id="srv-tags" style="width:100%" placeholder="выживание, pvp, мини-игры">
-  <label for="srv-desc">Описание</label>
-  <textarea id="srv-desc" style="width:100%" placeholder="Расскажи о сервере..."></textarea>
-  <p style="margin-top:18px"><button type="submit" class="btn">Добавить сервер</button></p>
-  <div class="auth-msg" id="add-msg"></div>
-</form>
-</main>
-<footer>Сервера Майнкрафт — мониторинг серверов · Добавить сервер</footer>
+  <label>Описание</label>
+  <textarea id="sDesc" rows="3" placeholder="Расскажи, что на сервере"></textarea>
+  <label>Теги (через запятую)</label>
+  <input id="sTags" placeholder="анархия, выживание, мини-игры">
+  <div id="addMsg" class="msg"></div>
+  <button id="addBtn">Добавить сервер</button>
+  <div class="hint">Стать владельцем сервера и редактировать его можно в Личном кабинете.</div>
+</div></main>
+<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
-
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+  await initHeader();
+  const btn = document.getElementById("addBtn");
+  if (btn) btn.onclick = async function () {
+    const msg = document.getElementById("addMsg");
+    msg.className = "msg";
+    const name = document.getElementById("sName").value.trim();
+    const address = document.getElementById("sAddr").value.trim();
+    const version = document.getElementById("sVersion").value;
+    const description = document.getElementById("sDesc").value.trim();
+    const tags = document.getElementById("sTags").value.trim();
+    if (!name || !address) { msg.className = "msg err"; msg.textContent = "Заполни название и IP-адрес!"; return; }
+    if (!sb) { msg.className = "msg err"; msg.textContent = "База данных не подключена."; return; }
+    btn.disabled = true; btn.textContent = "Добавляю…";
+    const { error } = await sb.from("servers").insert({ name: name, address: address, version: version, description: description, tags: tags });
+    if (error) {
+      btn.disabled = false; btn.textContent = "Добавить сервер";
+      msg.className = "msg err";
+      msg.textContent = error.code === "23505" ? "Такой сервер уже есть в мониторинге!" : "Ошибка: " + error.message;
+      return;
+    }
+    msg.className = "msg ok"; msg.textContent = "Сервер добавлен! Он появится в списке «Новые».";
+    setTimeout(function () { location.href = "new.html"; }, 1200);
+  };
+});
+</script>
 </body>
 </html>

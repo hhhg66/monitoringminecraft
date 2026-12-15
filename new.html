@@ -1,25 +1,28 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Новые сервера</title>
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<header>
-  <div class="logo">Сервера <span>Майнкрафт</span></div>
-  <nav><a href="index.html" class="">Сервера</a><a href="new.html" class="active">Новые</a><a href="add.html" class="">Добавить</a><span id="auth-area"></span></nav>
-</header>
+<header><div class="logo">🎮 MC Мониторинг</div><nav id="mainMenu"></nav></header>
 <main>
-  <div id="db-warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
+<div id="dbWarning" class="warning">⚠ База данных не подключена. Проверь настройки в app.js и запуск supabase_setup.sql.</div>
 <h1>Новые сервера</h1>
-<p class="subtitle">Свежие сервера, которые открылись недавно</p>
-<div id="new-grid"><p class="empty">Загрузка...</p></div>
-</main>
-<footer>Сервера Майнкрафт — мониторинг серверов · Новые сервера</footer>
+<div class="sub">Свежие серверы мониторинга — самые новые вверху. Кликай по кнопкам версий, чтобы отсортировать.</div>
+<div class="filterbar" id="versionBar"></div>
+<div class="filterbar" id="tagBar"></div>
+<div class="cards" id="serverArea"><div class="loading">Загружаю сервера…</div></div></main>
+<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
-
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+  await initHeader();
+  await initServerList("serverArea", "versionBar", "tagBar", "cards");
+});
+</script>
 </body>
 </html>
