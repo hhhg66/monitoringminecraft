@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body data-page="register" class="loginbg">
+<div id="cfg-banner" class="cfg-warn">&#9888; База данных не подключена: открой файл app.js и вставь туда URL и ключ из Supabase.</div>
+<header class="topbar">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html">&#11041; Сервера Minecraft</a>
+    <nav class="menu">
+      <a href="new.html">Новые сервера</a>
+      <a href="add.html">Добавить сервер</a>
+      <a href="index.html">Топ серверов</a>
+      <a href="login.html" id="nav-login">Вход в ЛК</a>
+      <a href="account.html" id="nav-account" hidden>Личный кабинет</a>
+      <a href="#" id="nav-logout" hidden>Выйти</a>
+      <a class="gold" href="https://www.minecraft.net/ru-ru" target="_blank">Скачать Майнкрафт</a>
+    </nav>
+  </div>
+</header>
+<div class="login-card">
+  <h1>Регистрация</h1>
+  <form id="reg-form">
+    <label>Ник (как тебя звать): <input id="r-name" required></label>
+    <label>Электронная почта: <input id="r-email" type="email" required></label>
+    <label>Пароль (от 6 символов): <input id="r-pass" type="password" required minlength="6"></label>
+    <button class="btn green" style="width:100%">Зарегистрироваться</button>
+    <div id="reg-msg" style="margin-top:8px"></div>
+  </form>
+  <p class="center" style="margin-top:16px">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

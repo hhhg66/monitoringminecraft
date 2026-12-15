@@ -1,1 +1,38 @@
-<!DOCTYPE html><html lang="ru"><head><title>Вход в личный кабинет</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head><body><header class="header"><div class="hwrap"><a class="brand" href="index.html"><span class="logo">⬢</span>Сервера Minecraft</a><nav id="nav"></nav></div></header><div class="auth-bg"><div class="auth-card"><div class="auth-inner"><h2 id="authTitle">Войти</h2><label>Электронная почта</label><input id="email"><label>Пароль</label><input id="pass" type="password"><div id="reg2" style="display:none"><label>Повторите пароль</label><input id="pass2" type="password"></div><div class="remline"><span class="toggle on" id="rem" onclick="toggleRem()"></span> Запомнить меня <a class="frg" href="#" onclick="forgot();return false">Забыли пароль?</a></div><div class="soc">Войти с помощью<br><button class="bsoc" onclick="forgot()">B</button></div><button class="btn-blue" id="authBtn" onclick="submitAuth()">Войти</button><div id="authMsg" class="msg"></div><div class="regline" id="regline">Ещё не зарегистрированы? <a href="#" onclick="switchMode();return false">Регистрация</a></div></div></div></div><script src="app.js"></script><script>initLogin();</script></body></html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход в личный кабинет</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body data-page="login" class="loginbg">
+<div id="cfg-banner" class="cfg-warn">&#9888; База данных не подключена: открой файл app.js и вставь туда URL и ключ из Supabase.</div>
+<header class="topbar">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html">&#11041; Сервера Minecraft</a>
+    <nav class="menu">
+      <a href="new.html">Новые сервера</a>
+      <a href="add.html">Добавить сервер</a>
+      <a href="index.html">Топ серверов</a>
+      <a href="login.html" id="nav-login">Вход в ЛК</a>
+      <a href="account.html" id="nav-account" hidden>Личный кабинет</a>
+      <a href="#" id="nav-logout" hidden>Выйти</a>
+      <a class="gold" href="https://www.minecraft.net/ru-ru" target="_blank">Скачать Майнкрафт</a>
+    </nav>
+  </div>
+</header>
+<div class="login-card">
+  <h1>Войти</h1>
+  <form id="login-form">
+    <label>Электронная почта: <input id="l-email" type="email" required></label>
+    <label>Пароль: <input id="l-pass" type="password" required></label>
+    <button class="btn blue" style="width:100%">Войти</button>
+    <div id="login-msg" style="margin-top:8px"></div>
+  </form>
+  <p class="center" style="margin-top:16px">Ещё не <a href="register.html">зарегистрированы</a>?</p>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
