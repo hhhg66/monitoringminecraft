@@ -1,17 +1,37 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Личный кабинет</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Личный кабинет — Сервера Майнкрафт</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="account">
-<header class="topbar"><a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="1" y="1" width="28" height="28" rx="5" fill="#fff"/><path d="M15 6 L22 10 L22 19 L15 23 L8 19 L8 10 Z" fill="none" stroke="#3d3d3d" stroke-width="1.6"/><path d="M8 10 L15 14 L22 10 M15 14 L15 23" fill="none" stroke="#3d3d3d" stroke-width="1.6"/></svg>СЕРВЕРА MINECRAFT</a><nav class="topnav"><a href="new.html">Новые сервера</a><a href="add.html">Добавить сервер</a><a href="top.html">Топ серверов</a><a href="login.html">Вход в ЛК</a><a class="dl" href="#">Скачать Майнкрафт</a></nav></header>
-<div class="wrap">
-<div id="account"></div>
-</div>
-<footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
+<body>
+<header class="site-header">
+  <a class="logo" href="index.html">Сервера Майнкрафт</a>
+  <nav>
+    <a href="index.html">Все сервера</a>
+    <a href="new.html">Новые сервера</a>
+    <a href="top.html">Топ</a>
+    <a href="add.html">Добавить сервер</a>
+    <span class="auth-box">
+      <span data-auth-account style="display:none"><a href="account.html">Кабинет</a></span>
+      <a href="login.html" data-auth-login>Вход</a>
+      <a href="register.html" data-auth-login>Регистрация</a>
+      <button class="btn btn-secondary" data-auth-logout style="display:none">Выйти</button>
+    </span>
+  </nav>
+</header>
+<main id="account-page">
+  <h1 class="page-title">Личный кабинет</h1>
+  <p class="page-note">Вы вошли как <strong id="account-email">…</strong></p>
+  <div class="form-card" style="max-width:none">
+    <h2 style="margin-bottom:10px">Мои серверы</h2>
+    <div id="my-servers"></div>
+    <a href="add.html" class="btn">Добавить сервер</a>
+    <button class="btn btn-secondary" id="logout-btn" style="margin-left:10px">Выйти</button>
+  </div>
+</main>
 <script src="app.js"></script>
 </body>
 </html>
