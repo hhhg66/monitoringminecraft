@@ -1,27 +1,35 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Регистрация</title>
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header class="topbar"><div id="mainMenu"></div></header>
-<div class="login-card">
+<body data-page="register">
+<header class="topbar"><div class="topbar-in">
+<a class="brand" href="index.html"><span class="logo">&#11041;</span><span class="brand-name">Сервера Minecraft</span></a>
+<nav class="topnav">
+<a href="new.html">Новые сервера</a>
+<a href="add.html">Добавить сервер</a>
+<a href="top.html">Топ серверов</a>
+<a href="login.html" id="authLink">Вход в ЛК</a>
+<a href="https://www.minecraft.net/ru-ru/download" target="_blank" class="dl">Скачать Майнкрафт</a>
+</nav>
+</div></header>
+<main>
+
 <h1>Регистрация</h1>
-<div id="authMsg" class="muted"></div>
 <form id="regForm">
-<label>Логин
-<input type="text" id="inpUser" autocomplete="username"></label>
-<label>Пароль (от 3 символов)
-<input type="password" id="inpPass" autocomplete="new-password"></label>
-<button type="submit" class="btn green">Зарегистрироваться</button>
-<a href="login.html" class="blue">Уже есть аккаунт? Войти</a>
+<label>Имя</label><input type="text" id="rName" required>
+<label>Пароль (от 3 символов)</label><input type="password" id="rPass" required>
+<p><button type="submit" class="primary">Создать аккаунт</button></p>
+<p>Уже есть аккаунт? <a href="login.html">Войти</a></p>
 </form>
-</div>
-<footer class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
+
+</main>
+<footer class="foot">Мониторинг серверов Minecraft &middot; сделано на GitHub Pages</footer>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,24 +1,30 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Личный кабинет</title>
-<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header class="topbar"><div id="mainMenu"></div></header>
-<main class="wrap">
-<div class="panel panel-wide">
+<body data-page="account">
+<header class="topbar"><div class="topbar-in">
+<a class="brand" href="index.html"><span class="logo">&#11041;</span><span class="brand-name">Сервера Minecraft</span></a>
+<nav class="topnav">
+<a href="new.html">Новые сервера</a>
+<a href="add.html">Добавить сервер</a>
+<a href="top.html">Топ серверов</a>
+<a href="login.html" id="authLink">Вход в ЛК</a>
+<a href="https://www.minecraft.net/ru-ru/download" target="_blank" class="dl">Скачать Майнкрафт</a>
+</nav>
+</div></header>
+<main>
+
 <h1>Личный кабинет</h1>
-<div id="accInfo" class="muted">Загрузка...</div>
-<div id="myServers"></div>
-<button id="logoutBtn" class="btn red" type="button">Выйти</button>
-<a href="add.html" class="btn green">Добавить сервер</a>
-</div>
+<div id="accBox"></div>
+
 </main>
-<footer class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
+<footer class="foot">Мониторинг серверов Minecraft &middot; сделано на GitHub Pages</footer>
 <script src="app.js"></script>
 </body>
 </html>
