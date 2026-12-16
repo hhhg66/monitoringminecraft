@@ -1,279 +1,123 @@
-/* ===== СЕРВЕРА MINECRAFT — полный стиль ===== */
+/* ===== Сервера Minecraft — style.css ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#f2f4f5;color:#2b2b2b;font-size:14px}
+a{color:#1a63a8;text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2{font-family:Georgia,'Times New Roman',serif;color:#333;font-weight:400}
+h1{font-size:26px;margin:18px 0 8px}
+h2{font-size:20px;margin:22px 0 10px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 14px 40px}
+.center{text-align:center}
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* ---------- Шапка ---------- */
+.topbar{background:#3a3a3a;color:#fff}
+.tbin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:26px;padding:6px 16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:bold;font-size:19px;text-decoration:none}
+.brand:hover{text-decoration:none}
+.cubesvg{display:inline-block;vertical-align:middle}
+.tnav{display:flex;align-items:center;gap:22px;margin-left:auto;flex-wrap:wrap}
+.tnav a{color:#d9d9d9;font-size:14px}
+.tnav a:hover{color:#fff;text-decoration:none}
+.tnav a.cur{color:#fff;border-bottom:2px solid #ffd23e}
+.tnav a.dl{color:#ffd23e;font-weight:bold}
+.topbar img,.topbar svg{width:34px;height:34px;max-width:34px;flex:0 0 auto}
+.topbar .brand svg.cubesvg{width:34px;height:34px}
 
-body {
-  font-family: 'Segoe UI', Arial, sans-serif;
-  background: #f4f6f8;
-  color: #2b2f33;
-  min-height: 100vh;
-}
+/* ---------- Вводный блок ---------- */
+.intro{color:#555;font-size:15px;line-height:1.5;max-width:640px;margin:6px 0 18px}
 
-a { color: #2f7fd1; text-decoration: none; }
-a:hover { text-decoration: underline; }
+/* ---------- Фильтры ---------- */
+.frow{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start;flex-wrap:wrap}
+.flabel{flex:0 0 112px;font-weight:bold;color:#444;padding:3px 0}
+.fchips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid #b9c6cf;background:#f4f8fa;color:#333;font-size:12px;padding:3px 9px;border-radius:3px;cursor:pointer}
+.chip:hover{background:#e6eef5}
+.chip.on{background:#ffe58a;border-color:#d8a91c;font-weight:bold}
 
-.wrap { max-width: 1050px; margin: 0 auto; padding: 20px 16px 60px; }
+/* ---------- Таблица серверов ---------- */
+.stable{border:1px solid #d5dde3;background:#fff;margin-top:8px}
+.thead{display:grid;grid-template-columns:40px minmax(220px,1fr) 300px 90px 80px 100px;gap:10px;padding:8px 12px;color:#555;font-size:13px;border-bottom:1px solid #d5dde3}
+.trow{display:grid;grid-template-columns:40px minmax(220px,1fr) 300px 90px 80px 100px;gap:10px;padding:14px 12px;border-bottom:1px solid #c9d3da;align-items:start}
+.trow.gold{box-shadow:inset 0 0 0 3px #f3c53d}
+.trow.silver{box-shadow:inset 0 0 0 3px #b9c4cc}
+.c-num{font-family:Georgia,serif;font-size:26px;color:#555;text-align:center}
+.sname{font-size:15px;font-weight:bold;display:inline-block}
+.sdesc{font-size:12px;color:#666;font-style:italic;margin:4px 0;max-width:320px}
+.sline{font-size:12px;color:#444}
+.mincopy{font-size:11px;border:1px solid #9db3c2;background:#fff;border-radius:3px;padding:1px 6px;cursor:pointer;color:#1a63a8}
+.banner{height:66px;border-radius:3px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.banner span{color:#fff;font-weight:bold;font-size:20px;letter-spacing:1px;text-shadow:0 1px 3px rgba(0,0,0,.5);text-align:center;padding:0 8px}
+.pon{color:#1a9a2e;font-weight:bold;font-style:italic}
+.c-ver{color:#555;font-style:italic}
+.c-rate{text-align:center}
+.c-rate b{font-size:17px}
+.c-rate .rr{color:#1a9a2e;font-weight:bold;white-space:nowrap}
+.emerald{display:inline-block;width:11px;height:11px;background:linear-gradient(135deg,#5be06b,#1e8f30);transform:rotate(45deg);border:1.5px solid #1c7a2a;margin-left:4px;vertical-align:-1px}
+.empty{background:#fff;border:1px solid #d5dde3;padding:26px;text-align:center;color:#555;font-size:15px;margin-top:8px}
 
-h1 { font-size: 28px; margin-bottom: 10px; }
-h2 { font-size: 20px; margin: 22px 0 10px; }
-.center { text-align: center; }
-.intro { color: #5a6470; margin-bottom: 18px; line-height: 1.5; }
+/* ---------- Новые сервера ---------- */
+.ncard{background:#fff;border:1px solid #d5dde3;border-radius:4px;padding:14px;margin-bottom:14px}
+.nhead{display:flex;gap:12px;align-items:flex-start}
+.nava{width:56px;height:56px;border-radius:4px;color:#fff;font-size:26px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.nname{font-size:16px;font-weight:bold}
+.nip{font-size:12px;color:#444;margin-top:3px;border:1px solid #d5dde3;display:inline-block;padding:1px 8px;border-radius:3px;background:#f6f9fa}
+.nver{font-size:12px;color:#555;margin-top:3px}
+.nwhen{margin-left:auto;color:#1a9a2e;font-size:13px;font-weight:bold;white-space:nowrap}
+.nbanner{margin:12px 0 10px;height:64px;border-radius:3px;display:flex;align-items:center;justify-content:center}
+.nbanner span{color:#fff;font-weight:bold;font-size:20px;letter-spacing:1px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.nfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ppl svg{margin-right:1px}
+.nbadge{background:#e2f6e2;border:1px solid #7fd08a;color:#1a7a2e;font-weight:bold;font-size:13px;padding:2px 10px;border-radius:3px}
+.nlikes{color:#555;font-size:13px;margin-left:auto}
 
-/* ===== ШАПКА ===== */
-.topbar {
-  background: #2b2b2b;
-  color: #fff;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  height: 56px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
+/* ---------- Добавление ---------- */
+.addform{background:#fff;border:1px solid #d5dde3;border-radius:4px;padding:18px;margin:14px 0}
+.addform input{width:100%;max-width:520px;padding:9px 10px;border:1px solid #b9c6cf;border-radius:4px;font-size:14px}
+.addform .btn{vertical-align:middle}
+.addstate,.addform>div{margin-top:12px}
+.okcard{background:#eefaf0;border:1px solid #9ad2a4;border-radius:4px;padding:14px}
+.okcard input,.okcard textarea{display:block;width:100%;max-width:520px;padding:8px 10px;border:1px solid #b9c6cf;border-radius:4px;margin-top:8px;font-size:14px;font-family:inherit}
+.okcard textarea{min-height:70px}
+.okcard .btn{margin-top:10px}
+.errbox{background:#fdecec;border:1px solid #e39aa2;color:#a12636;border-radius:4px;padding:10px 12px;margin-top:10px}
+.err{color:#a12636;font-weight:bold}
+.muted{color:#666}
+.addhelp{background:#fff;border:1px solid #d5dde3;border-radius:4px;padding:18px;margin-top:16px}
+.addhelp h2{font-size:18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols>div{background:#f6f9fa;border:1px solid #e2e8ec;border-radius:4px;padding:10px 12px;font-size:13px;color:#444}
+.cols b{display:block;color:#222;margin-bottom:4px}
 
-/* Логотип: квадратик вместо картинки с лупой */
-.topbar img,
-.topbar .logo img {
-  display: none !important;
-}
+/* ---------- Вход / регистрация ---------- */
+.loginbg{background:linear-gradient(180deg,#e8f5e9,#f2f4f5 60%)}
+.login-card{background:#fff;border:1px solid #d5dde3;border-radius:6px;max-width:420px;margin:30px auto;padding:24px}
+.login-card h1{text-align:center;margin-top:0}
+.login-card input{display:block;width:100%;padding:10px;border:1px solid #b9c6cf;border-radius:4px;margin-top:10px;font-size:14px}
+.tabs{display:flex;gap:0;border-bottom:2px solid #35c24b;margin-bottom:6px}
+.tab{padding:8px 16px;cursor:pointer;color:#555;font-weight:bold}
+.tab.on{color:#1a7a2e;border-bottom:2px solid #1a7a2e;margin-bottom:-2px}
+.btn{display:inline-block;border:none;border-radius:4px;padding:10px 18px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:12px}
+.btn.blue{background:#2f7fd0;color:#fff}
+.btn.green{background:#35c24b;color:#fff}
+.btn.grey{background:#8a8a8a;color:#fff}
+.btn.red{background:#d9534f;color:#fff;margin-top:0}
+.btn.vk{background:#4c75a3;color:#fff;width:100%}
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: bold;
-  font-size: 18px;
-  color: #fff !important;
-  white-space: nowrap;
-}
-.brand:hover { text-decoration: none; }
+/* ---------- Личный кабинет ---------- */
+.acard{background:#fff;border:1px solid #d5dde3;border-radius:4px;padding:16px;margin-bottom:14px}
+.ahead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.atitle{font-size:17px;font-weight:bold;flex:1}
+.ae{display:block;width:100%;padding:8px 10px;border:1px solid #b9c6cf;border-radius:4px;margin-top:8px;font-size:13px;font-family:inherit}
+.ae.adesc{min-height:60px}
+.ameta{margin-top:10px;color:#555;font-size:13px}
 
-.brand::before,
-.logo::before {
-  content: "";
-  display: inline-block;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background:
-    linear-gradient(0deg, #7dbb42 0 40%, transparent 40%),
-    linear-gradient(0deg, #8a5a33 0 100%),
-    #8a5a33;
-  background-color: #8a5a33;
-  border: 2px solid #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,.4);
-  flex-shrink: 0;
-}
+/* ---------- Страница сервера ---------- */
+.scard{background:#fff;border:1px solid #d5dde3;border-radius:4px;padding:20px}
+.srow{margin:10px 0;font-size:14px}
+.comment{background:#f6f9fa;border:1px solid #e2e8ec;border-radius:4px;padding:10px 12px;margin-bottom:10px}
+.cdate{color:#888;font-size:12px}
+.cform textarea{display:block;width:100%;min-height:60px;padding:8px;border:1px solid #b9c6cf;border-radius:4px;margin-top:8px;font-family:inherit;font-size:13px}
+.cform input{display:block;width:100%;max-width:320px;padding:8px;border:1px solid #b9c6cf;border-radius:4px;margin-top:8px;font-size:13px}
 
-.menu { display: flex; align-items: center; gap: 4px; margin-left: 10px; flex-wrap: wrap; }
-
-.menu a {
-  color: #cfcfcf;
-  padding: 8px 12px;
-  border-radius: 4px;
-  font-size: 14px;
-  white-space: nowrap;
-}
-.menu a:hover { color: #fff; background: #3a3a3a; text-decoration: none; }
-.menu a.active { color: #fff; background: #444; }
-
-.menu a.dl {
-  color: #ffd83d;
-  font-weight: bold;
-}
-.menu a.dl:hover { background: #3a3a3a; }
-
-/* ===== ФИЛЬТРЫ-ЧИПСЫ ===== */
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
-
-.chip {
-  background: #fff;
-  border: 1px solid #d7dde4;
-  border-radius: 16px;
-  padding: 6px 14px;
-  font-size: 13px;
-  cursor: pointer;
-  color: #4a5460;
-}
-.chip:hover { border-color: #9fb4c8; }
-.chip.on { background: #2f7fd1; border-color: #2f7fd1; color: #fff; }
-
-/* ===== ТАБЛИЦА ===== */
-.stable { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
-.stable th {
-  background: #eef2f6;
-  text-align: left;
-  padding: 10px 12px;
-  font-size: 13px;
-  color: #5a6470;
-  border-bottom: 2px solid #dde3ea;
-}
-.stable td { padding: 10px 12px; border-bottom: 1px solid #eef1f4; font-size: 14px; vertical-align: middle; }
-.stable tr:hover td { background: #f8fafc; }
-
-.ipbox {
-  background: #f4f6f8;
-  border: 1px solid #dde3ea;
-  border-radius: 4px;
-  padding: 3px 8px;
-  font-family: Consolas, monospace;
-  font-size: 13px;
-  cursor: pointer;
-}
-.ipbox:hover { border-color: #2f7fd1; color: #2f7fd1; }
-
-.online { color: #2e9e44; font-weight: bold; }
-.offline { color: #c94a4a; font-weight: bold; }
-
-/* ===== КАРТОЧКИ СЕРВЕРОВ ===== */
-.scard {
-  background: #fff;
-  border: 1px solid #e2e7ec;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 16px;
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
-.scard .ava { width: 64px; height: 64px; border-radius: 6px; background: #eef2f6; flex-shrink: 0; object-fit: cover; }
-.scard .body { flex: 1; min-width: 0; }
-.scard .sname { font-weight: bold; font-size: 17px; }
-.scard .smeta { color: #6b7480; font-size: 13px; margin-top: 4px; }
-
-.badge-new {
-  display: inline-block;
-  background: #2e9e44;
-  color: #fff;
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-size: 12px;
-  margin-left: 8px;
-}
-
-.guys { display: flex; gap: 3px; margin-top: 8px; }
-.guy { width: 12px; height: 16px; background: #5ec24a; border-radius: 3px 3px 0 0; position: relative; }
-.guy::before { content: ""; position: absolute; top: -5px; left: 3px; width: 6px; height: 6px; background: #5ec24a; border-radius: 50%; }
-
-.like-btn { cursor: pointer; user-select: none; }
-.like-btn.on { color: #2f7fd1; font-weight: bold; }
-
-/* ===== КНОПКИ ===== */
-.btn {
-  display: inline-block;
-  border: none;
-  border-radius: 4px;
-  padding: 9px 18px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.btn.blue { background: #2f7fd1; color: #fff; }
-.btn.blue:hover { background: #256cb4; }
-.btn.green { background: #2e9e44; color: #fff; }
-.btn.green:hover { background: #258538; }
-.btn.gray { background: #e4e9ee; color: #4a5460; }
-.btn.gray:hover { background: #d6dde4; }
-
-/* ===== ФОРМЫ ===== */
-input, textarea, select {
-  font-family: inherit;
-  font-size: 14px;
-  padding: 9px 12px;
-  border: 1px solid #ccd4dc;
-  border-radius: 4px;
-  background: #fff;
-  color: #2b2f33;
-}
-input:focus, textarea:focus { outline: none; border-color: #2f7fd1; }
-
-/* ===== СТРАНИЦА ДОБАВЛЕНИЯ ===== */
-.addform { display: flex; gap: 10px; justify-content: center; margin: 30px 0 10px; flex-wrap: wrap; }
-.addform input { width: 260px; }
-#addstate { text-align: center; margin: 10px 0; font-size: 14px; }
-#addstate.err { color: #c94a4a; font-weight: bold; }
-#addstate.ok { color: #2e9e44; font-weight: bold; }
-
-.addhelp h2 { color: #2f7fd1; font-size: 19px; margin-top: 34px; }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; }
-.cols > div { font-size: 14px; color: #5a6470; line-height: 1.5; }
-.cols b { display: block; color: #2b2f33; font-size: 16px; margin-bottom: 4px; }
-
-/* ===== ВХОД В ЛК (зелёный фон) ===== */
-.loginbg { background: linear-gradient(160deg, #d9efe0 0%, #bfe3c8 55%, #a9d9b6 100%); }
-
-.login-card {
-  max-width: 420px;
-  margin: 40px auto;
-  background: #fff;
-  border-radius: 10px;
-  padding: 28px;
-  box-shadow: 0 6px 24px rgba(0,0,0,.10);
-}
-.login-card h1 { text-align: center; font-size: 22px; margin-bottom: 18px; }
-
-.tabs { display: flex; gap: 8px; margin-bottom: 18px; }
-.tab {
-  flex: 1;
-  text-align: center;
-  padding: 9px;
-  border-radius: 6px;
-  cursor: pointer;
-  background: #eef2f6;
-  color: #4a5460;
-  font-size: 14px;
-  font-weight: bold;
-}
-.tab.on { background: #2f7fd1; color: #fff; }
-
-.login-card input { width: 100%; margin-bottom: 12px; }
-.login-card .btn { width: 100%; }
-
-.vk-btn {
-  width: 100%;
-  margin-top: 10px;
-  text-align: center;
-  padding: 10px;
-  border-radius: 4px;
-  background: #0077ff;
-  color: #fff !important;
-  font-weight: bold;
-  font-size: 14px;
-  cursor: pointer;
-  border: none;
-}
-.vk-btn:hover { background: #0066dd; text-decoration: none; }
-
-.formmsg { font-size: 13px; margin: 8px 0; }
-.formmsg.err { color: #c94a4a; font-weight: bold; }
-.formmsg.ok { color: #2e9e44; font-weight: bold; }
-
-/* ===== КАБИНЕТ ===== */
-.myitem {
-  background: #fff;
-  border: 1px solid #e2e7ec;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 14px;
-}
-.myitem .editform { display: none; margin-top: 12px; }
-.myitem .editform.open { display: block; }
-.myitem input, .myitem textarea { width: 100%; margin-bottom: 8px; }
-
-/* ===== ПОДВАЛ ===== */
-.foot {
-  text-align: center;
-  color: #8a94a0;
-  font-size: 13px;
-  padding: 24px 0;
-  border-top: 1px solid #e2e7ec;
-  margin-top: 30px;
-}
-
-/* ===== АДАПТИВ ===== */
-@media (max-width: 640px) {
-  .cols { grid-template-columns: 1fr; }
-  .topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; }
-  .scard { flex-direction: column; }
-}
+/* ---------- Подвал ---------- */
+.foot{color:#8a8a8a;font-size:12px;text-align:center;padding:20px 0 30px}
