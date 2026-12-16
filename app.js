@@ -1,500 +1,536 @@
-/* =========================================================
-   Сервера Майнкрафт — app.js
-   База: Supabase (общая для всех посетителей)
-   Аккаунты: Supabase Authentication (email + пароль)
-   Онлайн: api.mcsrvstat.us (реальная проверка серверов)
-   ========================================================= */
+// ===== Сервера Майнкрафт — логика (Supabase) =====
+'use strict';
 
-const SUPABASE_URL = 'https://zreodsvcahvkbfleakmk.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_BAJvPLTWuUEghUvKiS3enQ_82jz_voi';
-const AUTH_KEY = 'mc_auth_session';
-const LIKED_KEY = 'mc_liked_ids';
+// ---------- Supabase ----------
+const SB_URL = 'https://zreodsvcahvkbfleakmk.supabase.co';
+const SB_KEY = 'sb_publishable_BAJvPLTWuUEghUvKiS3enQ_82jz_voi';
 
-/* ---------- общие запросы к базе ---------- */
-async function api(path, method, body, useAuth) {
-  method = method || 'GET';
-  const headers = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
-  if (useAuth !== false) {
-    const s = getAuth();
-    if (s && s.access_token) headers['Authorization'] = 'Bearer ' + s.access_token;
-  }
-  const res = await fetch(SUPABASE_URL + path, {
-    method: method,
-    headers: headers,
-    body: body ? JSON.stringify(body) : undefined
-  });
-  if (!res.ok) throw new Error('Ошибка базы (' + res.status + '): ' + (await res.text()));
-  if (res.status === 204) return null;
-  return res.json();
+// ---------- Справочники ----------
+const VERSIONS = ['1.21.4','1.21.3','1.21.1','1.21','1.20.4','1.20.2','1.20.1','1.19.4','1.19.2','1.18.9','1.18.2','1.18','1.17.1','1.16.5','1.16.4','1.16.2','1.16.1','1.15.2','1.14.4','1.13.2','1.12.2','1.11.2','1.10.2','1.9.4','1.8.9','1.8','1.7.10'];
+const PE_VERSIONS = ['ПЕ 1.21','ПЕ 1.20','ПЕ 1.19','ПЕ 1.18','ПЕ 1.17','ПЕ 1.16','ПЕ 1.1.5'];
+const TAGS = ['Анархия','Выживание','Мини-игры','Паркур','Bed Wars','Sky Wars','Egg Wars','Скайблок','ПвП','TNT Run','Build Battle','Сталкер','DayZ','Pixelmon','Покемоны','Креатив','Без регистрации','Whitelist','Приват','Лицензия','Кейсы','Кланы','Оружие','Ивенты','RPG','Экономика','Дюп','Русские','С донатом','Без доната','Фарм','Большой онлайн'];
+
+// ---------- Утилиты ----------
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function ago(ts){
+  if(!ts) return '';
+  const d = Math.floor((Date.now()-ts)/1000);
+  if(d < 60) return d+' сек. назад';
+  if(d < 3600) return Math.floor(d/60)+' мин. назад';
+  if(d < 86400) return Math.floor(d/3600)+' ч. назад';
+  return Math.floor(d/86400)+' дн. назад';
+}
+function load(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function save(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+function parseTags(t){
+  if(Array.isArray(t)) return t.filter(Boolean);
+  if(typeof t === 'string') return t.split(',').map(x=>x.trim()).filter(Boolean);
+  return [];
 }
 
-/* ---------- аккаунты ---------- */
-function getAuth() {
-  try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { return null; }
-}
-function saveAuth(s) { localStorage.setItem(AUTH_KEY, JSON.stringify(s)); }
-
-function currentUser() {
-  const a = getAuth();
-  if (!a || !a.user) return null;
-  if (a.expires_at && Date.now() / 1000 > a.expires_at - 60) refreshSession();
-  return a.user;
-}
-function currentEmail() {
-  const u = currentUser();
-  return u ? (u.email || (u.user_metadata && u.user_metadata.email) || '') : '';
-}
-
-async function signUp(email, password) {
-  const r = await api('/auth/v1/signup', 'POST', { email: email, password: password }, false);
-  if (r && r.session) {
-    saveAuth({
-      access_token: r.session.access_token,
-      refresh_token: r.session.refresh_token,
-      expires_at: Math.floor(Date.now() / 1000) + (r.session.expires_in || 3600),
-      user: r.user
-    });
-  }
-  return r;
-}
-
-async function signIn(email, password) {
-  const r = await api('/auth/v1/token?grant_type=password', 'POST', { email: email, password: password }, false);
-  saveAuth({
-    access_token: r.access_token,
-    refresh_token: r.refresh_token,
-    expires_at: Math.floor(Date.now() / 1000) + (r.expires_in || 3600),
-    user: r.user
-  });
-  return r;
-}
-
-async function signOut() {
-  localStorage.removeItem(AUTH_KEY);
+// ---------- Сессия Supabase ----------
+function sess(){ return load('mc_sess', null); }
+function setSess(s){ save('mc_sess', s); }
+function doLogout(){
+  localStorage.removeItem('mc_sess');
   location.href = 'index.html';
 }
-
-async function refreshSession() {
-  const a = getAuth();
-  if (!a || !a.refresh_token) return;
-  try {
-    const r = await api('/auth/v1/token?grant_type=refresh_token', 'POST', { refresh_token: a.refresh_token }, false);
-    saveAuth({
-      access_token: r.access_token,
-      refresh_token: r.refresh_token,
-      expires_at: Math.floor(Date.now() / 1000) + (r.expires_in || 3600),
-      user: r.user
+async function authHeaders(){
+  const h = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
+  const s = sess();
+  if(s && s.access_token) h['Authorization'] = 'Bearer ' + s.access_token;
+  return h;
+}
+async function refreshSession(){
+  const s = sess();
+  if(!s || !s.refresh_token) return false;
+  try{
+    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method:'POST', headers:{ 'apikey':SB_KEY, 'Content-Type':'application/json' },
+      body: JSON.stringify({ refresh_token: s.refresh_token })
     });
-  } catch (e) { /* сессия истекла — перезайдите */ }
+    if(!r.ok) return false;
+    const d = await r.json();
+    if(!d.access_token) return false;
+    setSess({ access_token:d.access_token, refresh_token:d.refresh_token, email:(d.user&&d.user.email)||s.email, ts:Date.now() });
+    return true;
+  }catch(e){ return false; }
+}
+// запрос к REST с авто-обновлением сессии при 401
+async function api(path, opts){
+  opts = opts || {};
+  const run = async () => fetch(SB_URL + path, Object.assign({}, opts, { headers: await authHeaders() }));
+  let r = await run();
+  if(r.status === 401){
+    const ok = await refreshSession();
+    if(ok) r = await run();
+  }
+  return r;
+}
+async function readErr(r){
+  try{
+    const d = await r.json();
+    return d.message || d.msg || ('Ошибка ' + r.status);
+  }catch(e){ return 'Ошибка ' + r.status; }
 }
 
-/* ---------- серверы ---------- */
-async function listServers() {
-  return await api('/rest/v1/servers?select=*&order=created_at.desc');
-}
-async function insertServer(data) {
-  const s = getAuth();
-  const payload = Object.assign({}, data);
-  if (s && s.user && s.user.email) payload.owner = s.user.email;
-  return await api('/rest/v1/servers', 'POST', payload);
-}
-async function patchServer(id, fields) {
-  return await api('/rest/v1/servers?id=eq.' + encodeURIComponent(id), 'PATCH', fields);
-}
-async function deleteServer(id) {
-  return await api('/rest/v1/servers?id=eq.' + encodeURIComponent(id), 'DELETE');
+// ---------- Серверы из базы ----------
+async function fetchServers(){
+  const r = await api('/rest/v1/servers?select=*&order=created_at.desc');
+  if(!r.ok) throw new Error(await readErr(r));
+  const rows = await r.json();
+  return (rows||[]).map(x => ({
+    ip: x.address, name: x.name || x.address, version: x.version || '?',
+    tags: parseTags(x.tags), desc: x.description || '', owner: x.owner || '',
+    created: x.created_at ? Date.parse(x.created_at) : 0, likes: x.likes || 0
+  }));
 }
 
-/* ---------- проверка онлайна ---------- */
-async function fetchStatus(address) {
-  try {
-    const res = await fetch('https://api.mcsrvstat.us/2/' + encodeURIComponent(address));
-    const j = await res.json();
-    if (j && j.online) {
-      const motd = (j.motd && j.motd.clean && j.motd.clean.join(' ')) || '';
-      return {
-        online: true,
-        players: (j.players && j.players.online) || 0,
-        max: (j.players && j.players.max) || 0,
-        icon: j.icon || null,
-        motd: motd
-      };
+// ---------- Мониторинг (реальный) ----------
+const stCache = {};
+async function fetchStatus(ip){
+  if(stCache[ip] && Date.now()-stCache[ip].t < 60000) return stCache[ip].v;
+  let v = {online:false};
+  try{
+    const r = await fetch('https://api.mcsrvstat.us/2/'+encodeURIComponent(ip));
+    const d = await r.json();
+    if(d && d.online){
+      v = { online:true, players:(d.players&&d.players.online)||0, max:(d.players&&d.players.max)||0, version:d.version||null };
     }
-    return { online: false };
-  } catch (e) { return { online: false, error: true }; }
+  }catch(e){}
+  stCache[ip] = {t:Date.now(), v};
+  return v;
+}
+async function updatePill(ip){
+  const el = document.getElementById('pill-'+ip.replace(/[^a-z0-9]/gi,'_'));
+  if(!el) return;
+  const st = await fetchStatus(ip);
+  if(st.online){
+    el.className = 'pill';
+    el.textContent = st.players + ' из ' + st.max;
+  } else {
+    el.className = 'pill off';
+    el.textContent = 'Оффлайн';
+  }
 }
 
-/* ---------- утилиты ---------- */
-function escapeHtml(t) {
-  return String(t == null ? '' : t)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-function detectLang(text) { return /[а-яё]/i.test(text || '') ? 'ru' : 'en'; }
-function flagFor(lang) { return lang === 'en' ? '\u{1F1FA}\u{1F1F8}' : '\u{1F1F7}\u{1F1FA}'; }
-function flagLabel(lang) { return lang === 'en' ? 'Зарубежный' : 'Россия'; }
-
-function plural(n, one, few, many) {
-  const m10 = n % 10, m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return one;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
-  return many;
-}
-function timeAgo(iso) {
-  if (!iso) return 'только что';
-  const diff = Date.now() - new Date(iso).getTime();
-  if (isNaN(diff) || diff < 0) return 'только что';
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return 'Открылся только что';
-  if (m < 60) return 'Открылся ' + m + ' ' + plural(m, 'минуту', 'минуты', 'минут') + ' назад';
-  const h = Math.floor(m / 60);
-  if (h < 24) return 'Открылся ' + h + ' ' + plural(h, 'час', 'часа', 'часов') + ' назад';
-  const d = Math.floor(h / 24);
-  return 'Открылся ' + d + ' ' + plural(d, 'день', 'дня', 'дней') + ' назад';
+// ---------- Шапка: Вход/Мои сервера ----------
+function updateNav(){
+  const me = sess();
+  const nav = document.querySelector('.topnav');
+  if(!nav) return;
+  const loginLink = nav.querySelector('a[href="login.html"]');
+  if(me){
+    if(loginLink){ loginLink.href = 'account.html'; loginLink.textContent = 'Мои сервера'; }
+    if(!nav.querySelector('.outlink')){
+      const out = document.createElement('a');
+      out.className = 'outlink';
+      out.href = '#';
+      out.textContent = 'Выйти (' + me.email.split('@')[0] + ')';
+      out.onclick = function(){ doLogout(); return false; };
+      nav.insertBefore(out, nav.querySelector('.dl'));
+    }
+  }
 }
 
-/* ---------- лайки ---------- */
-function likedIds() { try { return JSON.parse(localStorage.getItem(LIKED_KEY) || '[]'); } catch (e) { return []; } }
-function markLiked(id) {
-  const a = likedIds();
-  if (a.indexOf(id) < 0) { a.push(id); localStorage.setItem(LIKED_KEY, JSON.stringify(a)); }
+// ---------- Фильтры ----------
+let selVersion = '';
+let selTags = new Set();
+function renderFilters(servers){
+  const el = document.getElementById('filters');
+  if(!el) return;
+  const present = [...new Set(servers.map(s=>s.version))];
+  let h = '<div class="frow"><span class="flabel">Версии:</span>';
+  present.forEach(v => h += '<span class="fbtn'+(v===selVersion?' on':'')+'" onclick="selVf(\''+esc(v)+'\')">'+esc(v)+'</span>');
+  h += '</div><div class="frow"><span class="flabel">Теги:</span>';
+  TAGS.forEach(t => h += '<span class="fbtn'+(selTags.has(t)?' on':'')+'" onclick="selTf(\''+esc(t)+'\')">'+esc(t)+'</span>');
+  h += '</div>';
+  el.innerHTML = h;
 }
-async function likeServer(server) {
-  const id = server.id;
-  if (likedIds().indexOf(id) >= 0) return;
-  const newLikes = (server.likes || 0) + 1;
-  await patchServer(id, { likes: newLikes });
-  markLiked(id);
+function selVf(v){ selVersion = (selVersion===v)?'':v; rerender(); }
+function selTf(t){ if(selTags.has(t)) selTags.delete(t); else selTags.add(t); rerender(); }
+function renderSelbar(servers){
+  const el = document.getElementById('selbar');
+  if(!el) return;
+  const parts = [];
+  if(selVersion) parts.push('версия: ' + esc(selVersion));
+  if(selTags.size) parts.push('теги: ' + [...selTags].map(esc).join(', '));
+  el.innerHTML = parts.length
+    ? 'Выбрано: ' + parts.join(' · ') + ' <button onclick="resetFilters()">Сбросить</button>'
+    : '';
 }
-
-/* ---------- карточка сервера ---------- */
-function serverCard(server, status) {
-  const lang = server.lang || detectLang(server.name + ' ' + (server.description || ''));
-  const name = server.name || 'Без названия';
-  const avatar = (status && status.icon)
-    ? '<img class="srv-avatar" src="' + status.icon + '" alt="">'
-    : '<div class="srv-avatar srv-avatar-empty"></div>';
-  const link = 'server.html?id=' + encodeURIComponent(server.id);
-  let badge;
-  if (!status) badge = '<div class="srv-status srv-status-checking">проверяем…</div>';
-  else if (!status.online) badge = '<div class="srv-status srv-status-offline">офлайн</div>';
-  else badge = '<div class="srv-status srv-status-online">' + status.players + ' из ' + status.max + '</div>';
-  return '<div class="srv-card">' +
-    avatar +
-    '<div class="srv-main">' +
-      '<div class="srv-title-row"><span class="srv-flag">' + flagFor(lang) + '</span>' +
-      '<a class="srv-name" href="' + link + '">' + escapeHtml(name) + '</a></div>' +
-      '<div class="srv-meta">' +
-        '<div class="srv-ip"><span class="srv-ip-label">IP:</span> <span class="srv-ip-value">' + escapeHtml(server.address) + '</span></div>' +
-        '<div class="srv-version">версия: <span class="srv-version-value">' + escapeHtml(server.version || '—') + '</span></div>' +
-        '<span class="srv-opened">' + escapeHtml(timeAgo(server.created_at)) + '</span>' +
-      '</div>' +
-    '</div>' +
-    '<div class="srv-right">' +
-      '<div class="srv-people">👥</div>' +
-      badge +
-      '<button class="like-btn" data-like="' + server.id + '">👍 <span>' + (server.likes || 0) + '</span></button>' +
-    '</div>' +
-  '</div>';
+function resetFilters(){ selVersion=''; selTags = new Set(); rerender(); }
+function filtered(list){
+  return list.filter(s =>
+    (!selVersion || s.version === selVersion) &&
+    (selTags.size === 0 || s.tags.some(t => selTags.has(t)))
+  );
+}
+function rerender(){
+  const p = document.body.dataset.page;
+  if(p==='index') initIndex();
+  if(p==='new') initNew();
 }
 
-function bindLikes(scope, servers) {
-  scope.querySelectorAll('.like-btn').forEach(function (btn) {
-    btn.addEventListener('click', async function () {
-      const id = btn.getAttribute('data-like');
-      const s = servers.find(function (x) { return x.id === id; });
-      if (!s) return;
-      if (likedIds().indexOf(id) >= 0) return;
-      btn.disabled = true;
-      try {
-        await likeServer(s);
-        const span = btn.querySelector('span');
-        if (span) span.textContent = (s.likes || 0) + 1;
-      } catch (e) { alert('Не удалось поставить лайк: ' + e.message); }
-      btn.disabled = false;
+// ---------- Карточка сервера ----------
+function srvCard(s){
+  const letter = esc((s.name||'?')[0].toUpperCase());
+  const tags = (s.tags||[]).length ? (s.tags||[]).map(t=>'<span class="ipbox">'+esc(t)+'</span>').join(' ') : '';
+  return '<div class="srv-card">'
+    + '<div class="ava">'+letter+'</div>'
+    + '<div class="srv-mid">'
+      + '<div class="srv-name"><a href="server.html?ip='+encodeURIComponent(s.ip)+'">'+esc(s.name)+'</a></div>'
+      + '<div class="srv-row">'
+        + '<span class="lab">IP:</span><span class="ipbox">'+esc(s.ip)+'</span>'
+        + '<span class="lab">версия:</span><span class="ver">'+esc(s.version)+'</span>'
+        + '<span class="ago">Открылся '+ago(s.created)+'</span>'
+      + '</div>'
+      + (tags ? '<div class="srv-row">'+tags+'</div>' : '')
+    + '</div>'
+    + '<div class="srv-right"><span class="pill wait" id="pill-'+s.ip.replace(/[^a-z0-9]/gi,'_')+'">...</span></div>'
+    + '</div>';
+}
+
+// ---------- Главная ----------
+async function initIndex(){
+  const list = document.getElementById('list');
+  if(!list) return;
+  list.innerHTML = '<div class="empty">Загружаю сервера из базы…</div>';
+  let servers;
+  try{ servers = await fetchServers(); }
+  catch(e){ list.innerHTML = '<div class="empty">Не удалось загрузить список: '+esc(e.message)+'</div>'; return; }
+  renderFilters(servers);
+  renderSelbar(servers);
+  const items = filtered(servers);
+  list.innerHTML = items.length ? items.map(srvCard).join('') : '<div class="empty">Ничего не найдено по фильтру.</div>';
+  items.forEach(s => updatePill(s.ip));
+}
+
+// ---------- Новые сервера ----------
+async function initNew(){
+  return initIndex(); // оба списка сортируются по дате (created_at.desc)
+}
+
+// ---------- Топ ----------
+async function initTop(){
+  const el = document.getElementById('toplist');
+  if(!el) return;
+  el.innerHTML = '<div class="empty">Загружаю топ…</div>';
+  let servers;
+  try{ servers = await fetchServers(); }
+  catch(e){ el.innerHTML = '<div class="empty">Не удалось загрузить топ: '+esc(e.message)+'</div>'; return; }
+  servers.sort((a,b)=>b.likes-a.likes);
+  if(!servers.length){ el.innerHTML = '<div class="empty">Пока пусто — станьте первым: <a href="add.html">добавьте сервер</a></div>'; return; }
+  el.innerHTML = servers.map((s,i)=>{
+    const cls = i===0?'c0':i===1?'c1':i===2?'c2':i===3?'c3':'';
+    const liked = load('mc_mylikes', []).includes(s.ip);
+    return '<div class="top-row '+(i===0?'rank1':i===1?'rank2':'')+'">'
+      + '<div class="top-num '+(cls?'cell '+cls:'')+'">'+(i+1)+'</div>'
+      + '<div class="ava">'+esc((s.name||'?')[0].toUpperCase())+'</div>'
+      + '<div class="top-mid">'
+        + '<div class="top-name"><a href="server.html?ip='+encodeURIComponent(s.ip)+'">'+esc(s.name)+'</a></div>'
+        + '<div class="top-desc">'+esc(s.desc || (s.tags||[]).join(', ') || 'Описание пока не заполнено.')+'</div>'
+        + '<div class="srv-row"><span class="lab">IP:</span><span class="ipbox">'+esc(s.ip)+'</span><span class="lab">версия:</span><span class="ver">'+esc(s.version)+'</span></div>'
+      + '</div>'
+      + '<div class="top-stat">'
+        + '<div class="rate"><b>'+s.likes+'</b><br><span class="small">лайков</span></div>'
+        + '<button class="likebtn'+(liked?'':'')+'" onclick="toggleLike(\''+esc(s.ip)+'\',this)"'+(liked?' disabled':'')+'>'+(liked?'Лайк ✓':'👍 Нравится')+'</button>'
+        + '<span class="pill wait" id="pill-'+s.ip.replace(/[^a-z0-9]/gi,'_')+'">...</span>'
+      + '</div>'
+    + '</div>';
+  }).join('');
+  servers.forEach(s => updatePill(s.ip));
+}
+
+// ---------- Лайки ----------
+async function toggleLike(ip){
+  const me = sess();
+  if(!me){ alert('Чтобы ставить лайки, войдите в ЛК.'); location.href='login.html'; return; }
+  const mine = load('mc_mylikes', []);
+  if(mine.includes(ip)){ alert('Вы уже ставили лайк этому серверу.'); return; }
+  try{
+    const r = await api('/rest/v1/servers?address=eq.'+encodeURIComponent(ip), { method:'GET' });
+    if(!r.ok) throw new Error(await readErr(r));
+    const rows = await r.json();
+    if(!rows.length) throw new Error('Сервер не найден');
+    const cur = rows[0].likes || 0;
+    const p = await api('/rest/v1/servers?address=eq.'+encodeURIComponent(ip), {
+      method:'PATCH', body: JSON.stringify({ likes: cur + 1 })
     });
-  });
+    if(!p.ok) throw new Error(await readErr(p));
+    mine.push(ip); save('mc_mylikes', mine);
+    // обновить цифру на странице
+    const els = document.querySelectorAll('.rate b');
+    els.forEach(e => { if(e && e.textContent && e.parentElement && location.search.indexOf(encodeURIComponent(ip))>-1) e.textContent = cur+1; });
+    const p2 = document.getElementById('srvpage');
+    if(p2) initServer();
+    else { const top = document.getElementById('toplist'); if(top) initTop(); }
+  }catch(e){ alert('Не удалось поставить лайк: ' + e.message); }
 }
 
-/* ---------- страницы со списками (index / new / top) ---------- */
-function findList() {
-  return document.getElementById('servers-list')
-    || document.getElementById('serversList')
-    || document.getElementById('new-servers-list')
-    || document.getElementById('top-list')
-    || null;
+// ---------- Страница сервера ----------
+async function initServer(){
+  const ip = new URLSearchParams(location.search).get('ip') || '';
+  const el = document.getElementById('srvpage');
+  if(!el) return;
+  let servers;
+  try{ servers = await fetchServers(); }
+  catch(e){ el.innerHTML = '<div class="empty">Не удалось загрузить сервер: '+esc(e.message)+'</div>'; return; }
+  const s = servers.find(x=>x.ip===ip);
+  if(!s){ el.innerHTML = '<div class="empty">Сервер не найден.</div>'; return; }
+  const st = await fetchStatus(ip);
+  const liked = load('mc_mylikes', []).includes(ip);
+  const copies = load('mc_copies', {})[ip] || 0;
+  const tags = (s.tags||[]).map(t=>'<span class="ipbox">'+esc(t)+'</span>').join(' ');
+  el.innerHTML = '<div class="srv-head">'
+    + '<div class="ava2">'+esc((s.name||'?')[0].toUpperCase())+'</div>'
+    + '<div class="srv-mid">'
+      + '<div class="srv-name" style="font-size:19px">'+esc(s.name)+'</div>'
+      + '<div class="srv-row">'
+        + '<span class="lab">IP:</span><span class="ipbox">'+esc(s.ip)+'</span>'
+        + '<button class="likebtn" onclick="copyIp(\''+esc(s.ip)+'\',this)">Копировать IP</button>'
+      + '</div>'
+      + '<div class="srv-row">'
+        + '<span class="lab">версия:</span><span class="ver">'+esc(s.version)+'</span>'
+        + '<span class="ago">Открылся '+ago(s.created)+'</span>'
+        + '<span class="lab">Скопировали:</span><span>'+copies+' раз</span>'
+      + '</div>'
+      + '<div class="srv-row"><span class="pill '+(st.online?'':'off')+'" id="pill-'+ip.replace(/[^a-z0-9]/gi,'_')+'">'+(st.online ? st.players+' из '+st.max : 'Оффлайн')+'</span></div>'
+      + (tags ? '<div class="srv-row"><span class="lab">Теги:</span>'+tags+'</div>' : '')
+      + (s.desc ? '<p class="intro" style="margin-top:10px">'+esc(s.desc)+'</p>' : '')
+      + '<div class="srv-row" style="margin-top:10px">'
+        + '<button class="likebtn" onclick="toggleLike(\''+esc(ip)+'\',this)"'+(liked?' disabled':'')+'>'+(liked?'👍 Лайк ✓ ('+s.likes+')':'👍 Нравится ('+s.likes+')')+'</button>'
+      + '</div>'
+    + '</div>'
+    + '</div>'
+    + commentsBlock(ip);
 }
-function ensureList() {
-  const found = findList();
-  if (found) return found;
-  const div = document.createElement('div');
-  div.id = 'servers-list';
-  document.body.appendChild(div);
-  return div;
+function commentsBlock(ip){
+  const all = load('mc_comments', {})[ip] || [];
+  let h = '<div class="comments"><h3 class="secthead" style="margin-top:20px">Комментарии</h3>';
+  h += all.length ? all.slice().reverse().map(c =>
+    '<div class="cmt"><span class="who">'+esc(c.name)+'</span> <span class="ago">'+ago(c.ts)+'</span><div class="txt">'+esc(c.text)+'</div></div>'
+  ).join('') : '<p class="intro">Пока нет комментариев — напишите первым.</p>';
+  h += '<div class="form" style="margin-top:12px">'
+    + '<label>Имя<input id="cname" type="text"></label>'
+    + '<label>Комментарий<textarea id="ctext"></textarea></label>'
+    + '<button class="btn" onclick="addComment(\''+esc(ip)+'\')">Отправить</button>'
+    + '</div></div>';
+  return h;
+}
+function addComment(ip){
+  const n = (document.getElementById('cname')||{}).value || '';
+  const t = (document.getElementById('ctext')||{}).value || '';
+  if(!n.trim() || !t.trim()) return;
+  const all = load('mc_comments', {});
+  if(!all[ip]) all[ip] = [];
+  all[ip].push({name:n.trim(), text:t.trim(), ts:Date.now()});
+  save('mc_comments', all);
+  initServer();
 }
 
-async function initServersPage(kind) {
-  const listEl = ensureList();
-  if (!listEl || listEl.dataset.inited === '1') return;
-  listEl.dataset.inited = '1';
-  listEl.innerHTML = '<div class="srv-loading">Загружаем сервера…</div>';
-  let servers = [];
-  try { servers = await listServers(); }
-  catch (e) {
-    listEl.innerHTML = '<div class="srv-error">Не удалось загрузить сервера: ' + escapeHtml(e.message) + '</div>';
+// ---------- Копирование IP ----------
+function copyIp(ip, btn){
+  const done = ()=>{
+    const c = load('mc_copies', {});
+    c[ip] = (c[ip]||0)+1; save('mc_copies', c);
+    if(btn){ btn.textContent = 'Скопировано ✓'; setTimeout(()=>{ if(btn) btn.textContent='Копировать IP'; }, 1200); }
+  };
+  if(navigator.clipboard) navigator.clipboard.writeText(ip).then(done).catch(done);
+  else { const i = document.createElement('input'); i.value = ip; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); done(); }
+}
+
+// ---------- Добавление сервера ----------
+function fillAddForm(){
+  const sel = document.getElementById('aver');
+  if(sel){
+    let h = '';
+    VERSIONS.concat(PE_VERSIONS).forEach(v => h += '<option>'+esc(v)+'</option>');
+    sel.innerHTML = h;
+    sel.value = '1.20.1';
+  }
+  const tp = document.getElementById('atags');
+  if(tp){
+    tp.innerHTML = TAGS.map(t => '<label class="tcheck"><input type="checkbox" value="'+esc(t)+'"> '+esc(t)+'</label>').join('');
+  }
+}
+async function doAdd(){
+  const msg = document.getElementById('amsg');
+  const stat = document.getElementById('astat');
+  const me = sess();
+  if(!me){
+    msg.innerHTML = '<div class="msg err">Сначала войдите в ЛК — без входа добавлять сервера нельзя. <a href="login.html">Войти</a></div>';
     return;
   }
-  if (kind === 'top') servers = servers.slice().sort(function (a, b) { return (b.likes || 0) - (a.likes || 0); });
-
-  function currentFilters() {
-    const params = new URLSearchParams(location.search);
-    return {
-      v: params.get('version') || 'all',
-      tags: (params.get('tags') || '').split(',').filter(Boolean)
-    };
+  const ip = ((document.getElementById('aip')||{}).value || '').trim();
+  if(!ip){ msg.innerHTML = '<div class="msg err">Введите адрес сервера.</div>'; return; }
+  msg.innerHTML = '';
+  stat.textContent = 'Проверяю сервер через мониторинг…';
+  const st = await fetchStatus(ip);
+  if(!st.online){
+    stat.textContent = '';
+    msg.innerHTML = '<div class="msg err">Сервер не отвечает (оффлайн). Включите сервер и попробуйте снова.</div>';
+    return;
   }
-  function applyFilters() {
-    const f = currentFilters();
-    const shown = servers.filter(function (s) {
-      if (f.v !== 'all' && (s.version || '—') !== f.v) return false;
-      if (f.tags.length) {
-        const st = String(s.tags || '').split(',').map(function (t) { return t.trim(); }).filter(Boolean);
-        if (!f.tags.every(function (t) { return st.indexOf(t) >= 0; })) return false;
-      }
-      return true;
+  stat.textContent = 'Онлайн: ' + st.players + ' из ' + st.max + (st.version ? ' · версия ' + st.version : '');
+  // если версия сервера есть в списке — подставим
+  const sel = document.getElementById('aver');
+  if(sel && st.version && VERSIONS.concat(PE_VERSIONS).includes(st.version)) sel.value = st.version;
+  // проверим дубликат
+  const dup = await api('/rest/v1/servers?address=eq.'+encodeURIComponent(ip), { method:'GET' });
+  if(dup.ok && (await dup.json()).length){
+    msg.innerHTML = '<div class="msg err">Такой сервер уже добавлен в мониторинг.</div>';
+    return;
+  }
+  const name = ((document.getElementById('aname')||{}).value || '').trim() || ip.split('.')[0];
+  const version = sel ? sel.value : '1.20.1';
+  const picked = [...document.querySelectorAll('#atags input:checked')].map(i=>i.value);
+  const desc = ((document.getElementById('adesc')||{}).value || '').trim();
+  const r = await api('/rest/v1/servers', {
+    method:'POST',
+    body: JSON.stringify({
+      address: ip, name: name, version: version,
+      tags: picked.join(', '), description: desc,
+      owner: me.email, lang: 'ru'
+    })
+  });
+  if(r.status === 409){
+    msg.innerHTML = '<div class="msg err">Такой сервер уже добавлен в мониторинг.</div>';
+    return;
+  }
+  if(!r.ok){
+    msg.innerHTML = '<div class="msg err">Не удалось сохранить: '+esc(await readErr(r))+'</div>';
+    return;
+  }
+  msg.innerHTML = '<div class="msg ok">Готово! Сервер добавлен. <a href="account.html">Мои сервера</a> · <a href="new.html">Новые сервера</a></div>';
+}
+
+// ---------- Вход и регистрация ----------
+async function doLogin(){
+  const email = ((document.getElementById('lemail')||{}).value || '').trim().toLowerCase();
+  const pass = (document.getElementById('lpass')||{}).value || '';
+  const msg = document.getElementById('lmsg');
+  msg.innerHTML = '<div class="msg">Вхожу…</div>';
+  try{
+    const r = await fetch(SB_URL + '/auth/v1/token?grant_type=password', {
+      method:'POST', headers:{ 'apikey':SB_KEY, 'Content-Type':'application/json' },
+      body: JSON.stringify({ email:email, password:pass })
     });
-    if (!shown.length) {
-      listEl.innerHTML = '<div class="srv-empty">Пока нет ни одного сервера' +
-        (f.v !== 'all' ? ' с версией ' + escapeHtml(f.v) : '') +
-        '. Стань первым — <a href="add.html">добавь свой сервер</a>!</div>';
+    const d = await r.json();
+    if(!r.ok || !d.access_token){
+      msg.innerHTML = '<div class="msg err">'+esc(d.error_description || d.msg || 'Неверный e-mail или пароль.')+'</div>';
       return;
     }
-    listEl.innerHTML = shown.map(function (s) {
-      return '<div class="srv-item" data-id="' + s.id + '">' + serverCard(s, null) + '</div>';
-    }).join('');
-    shown.forEach(async function (s) {
-      const st = await fetchStatus(s.address);
-      const item = listEl.querySelector('.srv-item[data-id="' + s.id + '"]');
-      if (!item) return;
-      const wrap = document.createElement('div');
-      wrap.innerHTML = serverCard(s, st);
-      item.innerHTML = wrap.innerHTML;
-    });
-    bindLikes(listEl, servers);
+    setSess({ access_token:d.access_token, refresh_token:d.refresh_token, email:email, ts:Date.now() });
+    location.href = 'account.html';
+  }catch(e){
+    msg.innerHTML = '<div class="msg err">Ошибка сети: '+esc(e.message)+'</div>';
   }
-  applyFilters();
-
-  document.querySelectorAll('.version-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      const v = btn.getAttribute('data-version') || 'all';
-      const params = new URLSearchParams(location.search);
-      params.set('version', v);
-      location.search = params.toString();
-    });
-  });
-  document.querySelectorAll('input[name="tag"]').forEach(function (cb) {
-    cb.addEventListener('change', function () {
-      const checked = Array.from(document.querySelectorAll('input[name="tag"]:checked')).map(function (i) { return i.value; });
-      const params = new URLSearchParams(location.search);
-      params.set('tags', checked.join(','));
-      history.replaceState(null, '', location.pathname + '?' + params.toString());
-      applyFilters();
-    });
-  });
-  const active = document.querySelector('.version-btn[data-version="' + currentFilters().v + '"]');
-  if (active) active.classList.add('active');
 }
-
-/* ---------- страница добавления ---------- */
-async function initAddPage() {
-  const form = document.getElementById('add-server-form');
-  if (!form) return;
-  const checkBtn = document.getElementById('check-btn');
-  const statusBox = document.getElementById('check-status');
-  const addrInput = document.getElementById('server-address');
-  if (checkBtn && addrInput && statusBox) {
-    checkBtn.addEventListener('click', async function () {
-      const addr = addrInput.value.trim();
-      if (!addr) { statusBox.textContent = 'Введите IP сервера'; statusBox.className = 'check-status warn'; return; }
-      statusBox.textContent = 'Проверяем…';
-      const st = await fetchStatus(addr);
-      if (st.online) {
-        statusBox.textContent = '✅ Сервер онлайн: ' + st.players + ' из ' + st.max + ' игроков';
-        statusBox.className = 'check-status ok';
-      } else {
-        statusBox.textContent = '❌ Сервер не отвечает. Проверьте, что он запущен и IP верный.';
-        statusBox.className = 'check-status bad';
-      }
+async function doRegister(){
+  const email = ((document.getElementById('remail')||{}).value || '').trim().toLowerCase();
+  const pass = (document.getElementById('rpass')||{}).value || '';
+  const msg = document.getElementById('rmsg');
+  if(!/^\S+@\S+\.\S+$/.test(email)){ msg.innerHTML = '<div class="msg err">Введите корректный e-mail.</div>'; return; }
+  if(pass.length < 6){ msg.innerHTML = '<div class="msg err">Пароль минимум 6 символов.</div>'; return; }
+  msg.innerHTML = '<div class="msg">Регистрирую…</div>';
+  try{
+    const r = await fetch(SB_URL + '/auth/v1/signup', {
+      method:'POST', headers:{ 'apikey':SB_KEY, 'Content-Type':'application/json' },
+      body: JSON.stringify({ email:email, password:pass })
     });
+    const d = await r.json();
+    if(!r.ok){
+      const t = d.msg || d.error_description || d.message || '';
+      msg.innerHTML = '<div class="msg err">'+esc(t.includes('already') ? 'Такой e-mail уже зарегистрирован.' : t)+'</div>';
+      return;
+    }
+    if(d.session && d.session.access_token){
+      setSess({ access_token:d.session.access_token, refresh_token:d.session.refresh_token, email:email, ts:Date.now() });
+      location.href = 'account.html';
+    } else {
+      msg.innerHTML = '<div class="msg ok">Аккаунт создан. Если включено подтверждение почты — проверьте письмо, затем войдите.</div>';
+    }
+  }catch(e){
+    msg.innerHTML = '<div class="msg err">Ошибка сети: '+esc(e.message)+'</div>';
   }
-  form.addEventListener('submit', async function (ev) {
-    ev.preventDefault();
-    const address = addrInput.value.trim();
-    if (!address) { alert('Введите IP сервера'); return; }
-    const nameEl = document.getElementById('server-name');
-    const verEl = document.getElementById('server-version');
-    const descEl = document.getElementById('server-description');
-    const langEl = document.querySelector('input[name="lang"]:checked');
-    const tags = Array.from(document.querySelectorAll('input[name="tag"]:checked')).map(function (i) { return i.value; }).join(',');
-    const lang = langEl ? langEl.value : detectLang((nameEl ? nameEl.value : '') + (descEl ? descEl.value : ''));
-    try {
-      await insertServer({
-        address: address,
-        name: (nameEl && nameEl.value) || 'Без названия',
-        version: (verEl && verEl.value) || '',
-        description: (descEl && descEl.value) || '',
-        tags: tags,
-        lang: lang
-      });
-      location.href = 'index.html';
-    } catch (e) { alert('Не удалось сохранить сервер: ' + e.message); }
-  });
 }
 
-/* ---------- страница сервера ---------- */
-async function initServerPage() {
-  const box = document.getElementById('server-page');
-  if (!box) return;
-  const id = new URLSearchParams(location.search).get('id');
-  if (!id) { box.innerHTML = '<div class="srv-empty">Сервер не найден.</div>'; return; }
-  let server = null;
-  try {
-    const rows = await api('/rest/v1/servers?select=*&id=eq.' + encodeURIComponent(id));
-    server = rows && rows[0];
-  } catch (e) { box.innerHTML = '<div class="srv-error">Ошибка загрузки: ' + escapeHtml(e.message) + '</div>'; return; }
-  if (!server) { box.innerHTML = '<div class="srv-empty">Сервер не найден или удалён.</div>'; return; }
-  const st = await fetchStatus(server.address);
-  const lang = server.lang || detectLang(server.name + ' ' + (server.description || ''));
-  box.innerHTML =
-    '<div class="srv-detail">' +
-      '<div class="srv-title-row"><span class="srv-flag">' + flagFor(lang) + '</span>' +
-      '<h2 class="srv-name-big">' + escapeHtml(server.name || 'Без названия') + '</h2></div>' +
-      '<div class="srv-meta">' + flagLabel(lang) + ' · версия: <span class="srv-version-value">' +
-        escapeHtml(server.version || '—') + '</span> · ' + escapeHtml(timeAgo(server.created_at)) + '</div>' +
-      '<div class="srv-ip">IP: <span class="srv-ip-value">' + escapeHtml(server.address) + '</span></div>' +
-      (server.description ? '<p class="srv-desc">' + escapeHtml(server.description) + '</p>' : '') +
-      (st.online
-        ? '<div class="srv-status srv-status-online">Сейчас играет: ' + st.players + ' из ' + st.max + '</div>'
-        : '<div class="srv-status srv-status-offline">Сервер сейчас офлайн</div>') +
-      '<div class="srv-actions"><button class="like-btn" data-like="' + server.id + '">👍 <span>' + (server.likes || 0) + '</span></button>' +
-      '<button id="copy-ip">Скопировать IP</button></div>' +
-    '</div>';
-  bindLikes(box, [server]);
-  const copyBtn = document.getElementById('copy-ip');
-  if (copyBtn) copyBtn.addEventListener('click', function () {
-    try { navigator.clipboard.writeText(server.address); copyBtn.textContent = 'Скопировано!'; }
-    catch (e) { copyBtn.textContent = server.address; }
-  });
-}
-
-/* ---------- кабинет ---------- */
-async function initAccountPage() {
-  const email = currentEmail();
-  if (!email) { location.href = 'login.html'; return; }
-  const emailEl = document.getElementById('account-email');
-  if (emailEl) emailEl.textContent = email;
-  const logoutBtn = document.getElementById('logout-btn');
-  if (logoutBtn) logoutBtn.addEventListener('click', signOut);
-  const listEl = document.getElementById('my-servers');
-  if (!listEl) return;
-  listEl.innerHTML = '<div class="srv-loading">Загружаем ваши сервера…</div>';
-  let servers = [];
-  try { servers = await listServers(); }
-  catch (e) { listEl.innerHTML = '<div class="srv-error">Ошибка: ' + escapeHtml(e.message) + '</div>'; return; }
-  const mine = servers.filter(function (s) { return s.owner === email; });
-  if (!mine.length) {
-    listEl.innerHTML = '<div class="srv-empty">У вас пока нет добавленных серверов. <a href="add.html">Добавить сервер</a></div>';
+// ---------- Мои сервера ----------
+async function initAccount(){
+  const el = document.getElementById('mylist');
+  if(!el) return;
+  const me = sess();
+  if(!me){
+    el.innerHTML = '<div class="empty">Войдите в ЛК, чтобы увидеть свои сервера. <a href="login.html">Войти</a></div>';
     return;
   }
-  listEl.innerHTML = mine.map(function (s) {
-    return '<div class="srv-item" data-id="' + s.id + '">' + serverCard(s, null) +
-      '<button class="del-btn" data-del="' + s.id + '">Удалить</button></div>';
-  }).join('');
-  mine.forEach(async function (s) {
-    const st = await fetchStatus(s.address);
-    const item = listEl.querySelector('.srv-item[data-id="' + s.id + '"]');
-    if (!item) return;
-    const wrap = document.createElement('div');
-    wrap.innerHTML = serverCard(s, st);
-    const old = item.querySelector('.srv-card');
-    if (old) old.replaceWith(wrap.querySelector('.srv-card'));
-  });
-  listEl.querySelectorAll('.del-btn').forEach(function (btn) {
-    btn.addEventListener('click', async function () {
-      if (!confirm('Удалить этот сервер?')) return;
-      try {
-        await deleteServer(btn.getAttribute('data-del'));
-        const item = btn.closest('.srv-item');
-        if (item) item.remove();
-      } catch (e) { alert('Не удалось удалить: ' + e.message); }
-    });
-  });
-  bindLikes(listEl, mine);
+  el.innerHTML = '<div class="empty">Загружаю…</div>';
+  let servers;
+  try{ servers = await fetchServers(); }
+  catch(e){ el.innerHTML = '<div class="empty">Ошибка: '+esc(e.message)+'</div>'; return; }
+  const mine = servers.filter(s => s.owner === me.email);
+  if(!mine.length){ el.innerHTML = '<div class="empty">У вас пока нет серверов. <a href="add.html">Добавить сервер</a></div>'; return; }
+  el.innerHTML = mine.map(s =>
+    '<div class="srv-card" id="acc-'+s.ip.replace(/[^a-z0-9]/gi,'_')+'">'
+    + '<div class="ava">'+esc((s.name||'?')[0].toUpperCase())+'</div>'
+    + '<div class="srv-mid">'
+      + '<div class="srv-name"><a href="server.html?ip='+encodeURIComponent(s.ip)+'">'+esc(s.name)+'</a></div>'
+      + '<div class="srv-row">'
+        + '<span class="lab">IP:</span><span class="ipbox">'+esc(s.ip)+'</span>'
+        + '<span class="lab">версия:</span><span class="ver">'+esc(s.version)+'</span>'
+        + '<span class="lab">лайков:</span><span>'+s.likes+'</span>'
+      + '</div>'
+      + ((s.tags||[]).length ? '<div class="srv-row">'+s.tags.map(t=>'<span class="ipbox">'+esc(t)+'</span>').join(' ')+'</div>' : '')
+    + '</div>'
+    + '<div class="srv-right">'
+      + '<button class="likebtn" onclick="editForm(\''+esc(s.ip)+'\')">Редактировать</button>'
+      + '<button class="likebtn" onclick="delServer(\''+esc(s.ip)+'\')">Удалить</button>'
+    + '</div>'
+    + '</div>'
+  ).join('');
 }
-
-/* ---------- формы входа и регистрации ---------- */
-function initAuthPages() {
-  const loginForm = document.getElementById('login-form');
-  if (loginForm) {
-    loginForm.addEventListener('submit', async function (ev) {
-      ev.preventDefault();
-      const email = loginForm.querySelector('input[type="email"]').value.trim();
-      const password = loginForm.querySelector('input[type="password"]').value;
-      const msg = document.getElementById('auth-msg');
-      msg.textContent = 'Входим…';
-      try {
-        await signIn(email, password);
-        location.href = 'account.html';
-      } catch (e) {
-        msg.textContent = 'Ошибка: неверный логин или пароль';
-        msg.className = 'auth-msg bad';
-      }
-    });
-  }
-  const regForm = document.getElementById('register-form');
-  if (regForm) {
-    regForm.addEventListener('submit', async function (ev) {
-      ev.preventDefault();
-      const email = regForm.querySelector('input[type="email"]').value.trim();
-      const password = regForm.querySelector('input[type="password"]').value;
-      const msg = document.getElementById('auth-msg');
-      msg.textContent = 'Регистрируем…';
-      try {
-        const r = await signUp(email, password);
-        if (r && r.user && !r.session) {
-          msg.textContent = 'Готово! Проверьте почту: пришло письмо для подтверждения.';
-          msg.className = 'auth-msg ok';
-        } else {
-          location.href = 'account.html';
-        }
-      } catch (e) {
-        msg.textContent = 'Ошибка: ' + e.message;
-        msg.className = 'auth-msg bad';
-      }
-    });
-  }
-}
-
-/* ---------- шапка: показываем, кто вошёл ---------- */
-function updateAuthUI() {
-  const email = currentEmail();
-  document.querySelectorAll('[data-auth-email]').forEach(function (el) { el.textContent = email || ''; });
-  document.querySelectorAll('[data-auth-login]').forEach(function (el) { el.style.display = email ? 'none' : ''; });
-  document.querySelectorAll('[data-auth-account]').forEach(function (el) { el.style.display = email ? '' : 'none'; });
-  document.querySelectorAll('[data-auth-logout]').forEach(function (el) {
-    el.onclick = signOut;
-    el.style.display = email ? '' : 'none';
+function editForm(ip){
+  fetchServers().then(servers => {
+    const s = servers.find(x=>x.ip===ip);
+    if(!s) return;
+    const card = document.getElementById('acc-'+ip.replace(/[^a-z0-9]/gi,'_'));
+    card.innerHTML = '<div class="form" style="flex:1">'
+      + '<label>Название<input id="e_name" type="text" value="'+esc(s.name)+'"></label>'
+      + '<label>Версия<select id="e_ver">'+VERSIONS.concat(PE_VERSIONS).map(v=>'<option'+(v===s.version?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>'
+      + '<label>Теги (через запятую)<input id="e_tags" type="text" value="'+esc((s.tags||[]).join(', '))+'"></label>'
+      + '<label>Описание<textarea id="e_desc">'+esc(s.desc||'')+'</textarea></label>'
+      + '<button class="btn" onclick="saveEdit(\''+esc(ip)+'\')">Сохранить</button> '
+      + '<button class="btn sec" onclick="initAccount()">Отмена</button>'
+      + '</div>';
   });
 }
+async function saveEdit(ip){
+  const body = {
+    name: ((document.getElementById('e_name')||{}).value || '').trim() || ip,
+    version: (document.getElementById('e_ver')||{}).value || '',
+    tags: ((document.getElementById('e_tags')||{}).value || ''),
+    description: ((document.getElementById('e_desc')||{}).value || '').trim()
+  };
+  const r = await api('/rest/v1/servers?address=eq.'+encodeURIComponent(ip), { method:'PATCH', body: JSON.stringify(body) });
+  if(!r.ok){ alert('Не удалось сохранить: ' + await readErr(r)); return; }
+  initAccount();
+}
+async function delServer(ip){
+  if(!confirm('Удалить сервер из мониторинга?')) return;
+  const r = await api('/rest/v1/servers?address=eq.'+encodeURIComponent(ip), { method:'DELETE' });
+  if(!r.ok){ alert('Не удалось удалить: ' + await readErr(r)); return; }
+  initAccount();
+}
 
-/* ---------- запуск ---------- */
-document.addEventListener('DOMContentLoaded', function () {
-  updateAuthUI();
-  const p = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  if (p === 'new.html') initServersPage('new');
-  else if (p === 'top.html') initServersPage('top');
-  else if (p === 'index.html' || p === '') initServersPage('all');
-  else if (p === 'add.html') initAddPage();
-  else if (p === 'server.html') initServerPage();
-  else if (p === 'account.html') initAccountPage();
-  initAuthPages();
+// ---------- Запуск ----------
+document.addEventListener('DOMContentLoaded', () => {
+  updateNav();
+  const p = document.body.dataset.page;
+  if(p==='index') initIndex();
+  else if(p==='new') initNew();
+  else if(p==='top') initTop();
+  else if(p==='server') initServer();
+  else if(p==='add') fillAddForm();
+  else if(p==='account') initAccount();
 });
