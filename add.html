@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="favicon.png">
-<title>Добавить сервер в мониторинг</title>
+<title>Добавить сервер</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="add">
 <header class="topbar"><a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="1" y="1" width="28" height="28" rx="5" fill="#fff"/><path d="M15 6 L22 10 L22 19 L15 23 L8 19 L8 10 Z" fill="none" stroke="#3d3d3d" stroke-width="1.6"/><path d="M8 10 L15 14 L22 10 M15 14 L15 23" fill="none" stroke="#3d3d3d" stroke-width="1.6"/></svg>СЕРВЕРА MINECRAFT</a><nav class="topnav"><a href="new.html">Новые сервера</a><a href="add.html">Добавить сервер</a><a href="top.html">Топ серверов</a><a href="login.html">Вход в ЛК</a><a class="dl" href="#">Скачать Майнкрафт</a></nav></header>
 <div class="wrap">
-<h1>Добавить сервер в мониторинг</h1>
-<p class="intro">Заполните форму — сервер появится в общих списках и на странице «Новые сервера». Перед добавлением мы проверим, что сервер отвечает.</p>
-<div class="form" style="margin-top:14px">
-  <label>Адрес сервера (IP)<input id="aip" type="text" placeholder="mc.example.net"></label>
-  <label>Название<input id="aname" type="text" placeholder="Оставьте пустым — возьмём из адреса"></label>
-  <label>Версия<select id="aver"></select></label>
-  <label>Теги<div class="tagpick" id="atags"></div></label>
-  <label>Описание<textarea id="adesc" placeholder="Расскажите игрокам, что есть на сервере"></textarea></label>
-  <button class="btn" onclick="doAdd()">Добавить сервер</button>
-  <div id="amsg"></div>
-  <div class="checkstat" id="astat"></div>
+<h1>Добавить сервер</h1>
+<div class="form">
+<label>IP сервера (например mc.example.net)</label>
+<div style="display:flex;gap:8px"><input type="text" id="a_ip" placeholder="mc.example.net" style="flex:1"><button class="btn" onclick="doCheck()">Проверить сервер</button></div>
+<div id="a_state"></div>
+<label>Название сервера</label><input type="text" id="a_name" placeholder="Мой крутой сервер">
+<label>Версия</label><select id="a_ver"><option>1.21.4</option><option>1.21.3</option><option>1.21.1</option><option>1.21</option><option>1.20.4</option><option>1.20.2</option><option>1.20.1</option><option>1.19.4</option><option>1.19.2</option><option>1.18.2</option><option>1.17.1</option><option>1.16.5</option><option>1.16.1</option><option>1.15.2</option><option>1.14.4</option><option>1.13.2</option><option>1.12.2</option><option>1.11.2</option><option>1.10.2</option><option>1.9.4</option><option>1.8.9</option><option>1.8</option><option>1.7.10</option><option>ПЕ 1.20</option><option>ПЕ 1.19</option><option>ПЕ 1.18</option><option>ПЕ 1.17</option><option>ПЕ 1.16</option></select>
+<label>Язык сервера (флаг)</label>
+<div style="display:flex;gap:16px;margin-top:2px"><label class="tcheck"><input type="radio" name="a_lang" value="ru" checked>🇷🇺 Русский</label><label class="tcheck"><input type="radio" name="a_lang" value="en">🇺🇸 Английский</label></div>
+<label>Описание сервера</label><textarea id="a_desc" placeholder="Расскажите о сервере: режимы, особенности…"></textarea>
+<label>Теги (можно выбрать несколько)</label>
+<div class="tagpick"><label class="tcheck"><input type="checkbox" name="tag" value="Выживание">Выживание</label><label class="tcheck"><input type="checkbox" name="tag" value="Анархия">Анархия</label><label class="tcheck"><input type="checkbox" name="tag" value="Bed Wars">Bed Wars</label><label class="tcheck"><input type="checkbox" name="tag" value="SkyBlock">SkyBlock</label><label class="tcheck"><input type="checkbox" name="tag" value="Мини-игры">Мини-игры</label><label class="tcheck"><input type="checkbox" name="tag" value="Паркур">Паркур</label><label class="tcheck"><input type="checkbox" name="tag" value="Sky Wars">Sky Wars</label><label class="tcheck"><input type="checkbox" name="tag" value="ПвП">ПвП</label><label class="tcheck"><input type="checkbox" name="tag" value="TNT Run">TNT Run</label><label class="tcheck"><input type="checkbox" name="tag" value="Креатив">Креатив</label><label class="tcheck"><input type="checkbox" name="tag" value="Без регистрации">Без регистрации</label><label class="tcheck"><input type="checkbox" name="tag" value="Приват">Приват</label><label class="tcheck"><input type="checkbox" name="tag" value="Лицензия">Лицензия</label><label class="tcheck"><input type="checkbox" name="tag" value="Кейсы">Кейсы</label><label class="tcheck"><input type="checkbox" name="tag" value="Кланы">Кланы</label><label class="tcheck"><input type="checkbox" name="tag" value="Оружие">Оружие</label><label class="tcheck"><input type="checkbox" name="tag" value="Ивенты">Ивенты</label><label class="tcheck"><input type="checkbox" name="tag" value="RPG">RPG</label><label class="tcheck"><input type="checkbox" name="tag" value="Экономика">Экономика</label><label class="tcheck"><input type="checkbox" name="tag" value="Дюп">Дюп</label><label class="tcheck"><input type="checkbox" name="tag" value="Русские">Русские</label><label class="tcheck"><input type="checkbox" name="tag" value="С донатом">С донатом</label><label class="tcheck"><input type="checkbox" name="tag" value="Без доната">Без доната</label><label class="tcheck"><input type="checkbox" name="tag" value="Фарм">Фарм</label><label class="tcheck"><input type="checkbox" name="tag" value="Большой онлайн">Большой онлайн</label></div>
+<button class="btn" style="margin-top:14px" onclick="doAdd()">Добавить сервер</button>
 </div>
-<div class="note" style="margin-top:14px">Сервер не отвечает? Проверьте, что он запущен, и что в server.properties включена опция enable-query=true.</div>
+<p class="intro" style="margin-top:10px">Сервер появится в списке у всех посетителей сразу после добавления. Аватарка подтянется автоматически с мониторинга.</p>
 </div>
 <footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>

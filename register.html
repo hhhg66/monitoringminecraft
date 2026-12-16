@@ -3,21 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="favicon.png">
-<title>Регистрация — Сервера Minecraft</title>
+<title>Регистрация</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="register">
 <header class="topbar"><a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 30 30"><rect x="1" y="1" width="28" height="28" rx="5" fill="#fff"/><path d="M15 6 L22 10 L22 19 L15 23 L8 19 L8 10 Z" fill="none" stroke="#3d3d3d" stroke-width="1.6"/><path d="M8 10 L15 14 L22 10 M15 14 L15 23" fill="none" stroke="#3d3d3d" stroke-width="1.6"/></svg>СЕРВЕРА MINECRAFT</a><nav class="topnav"><a href="new.html">Новые сервера</a><a href="add.html">Добавить сервер</a><a href="top.html">Топ серверов</a><a href="login.html">Вход в ЛК</a><a class="dl" href="#">Скачать Майнкрафт</a></nav></header>
 <div class="wrap">
 <h1>Регистрация</h1>
-<div class="form" style="margin-top:14px;max-width:420px">
-  <label>E-mail<input id="remail" type="text"></label>
-  <label>Пароль (минимум 6 символов)<input id="rpass" type="password"></label>
-  <button class="btn" onclick="doRegister()">Зарегистрироваться</button>
-  <div id="rmsg"></div>
-  <p class="intro" style="margin-top:12px">Уже есть аккаунт? <a href="login.html">Войдите</a>.</p>
-</div>
+<div class="authwrap"><div class="form">
+<label>E-mail</label><input type="text" id="r_email" placeholder="you@example.com">
+<label>Пароль (минимум 6 символов)</label><input type="password" id="r_pass" placeholder="Пароль">
+<button class="btn" style="margin-top:12px" onclick="doRegister()">Зарегистрироваться</button>
+<div id="r_msg"></div>
+<p class="small" style="margin-top:10px">Уже есть аккаунт? <a href="login.html">Войдите</a>.</p>
+</div></div>
 </div>
 <footer>Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>
