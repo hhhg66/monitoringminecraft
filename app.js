@@ -1,348 +1,281 @@
 
-// ====== Данные фильтров ======
-const VERSIONS = ["1.18","1.17.1","1.17","1.16.5","1.16.4","1.16.3","1.16.2","1.16.1","1.16","1.15.2","1.15.1","1.15","1.14.4","1.14.3","1.14.2","1.14","1.13.2","1.13.1","1.13","1.12.2","1.12.1","1.12","1.11.2","1.11.1","1.11","1.10.2","1.10","1.9.4","1.9","1.8.8","1.8.3","1.7.10","1.7.2","1.7","1.6.4","1.6","1.5.2","1.5","1.4.7","1.4","ПЕ 1.14","ПЕ 1.11","ПЕ 1.9","ПЕ 1.8","ПЕ 1.5.2","ПЕ 1.5","ПЕ 1.1.5"];
-
-const TAG_GROUPS = {
-  "С мини игры": ["Анархия","Скайварс","SkyWars","Egg Wars","Скайф арена","Моб арена","Лайккрафт","Голосовые игры","Паркур","Bed Wars","Прыжки","TNT Run","Build Battle"],
-  "С модами": ["Industrial Craft","BuildCraft","Сталкер","Rail Craft","ГТА","RedPower","Forestry","DayZ","TerraFirmaCraft","Millenaire","MineZ","Flan's","Divine RPG","GregTech","Pixelmon","Сумеречный лес","Thaumcraft","Mo'Creatures","ПолемонМД"],
-  "Еще": ["Выживание","Креатив","Без регистрации","PVP","Whitelist","Без PVP","Без whitelist","Пиратские","Лицензия","Без лицензии","Кейсы","Кланы","Оружие","Ивенты","RPG","Экономика","Приват","Без привата","PVE","Тюрьма","Лаунчер","Без лаунчера","Дюп","Без дюпа","1000 лвл","Питомцы","Русские","Украинские","С донатом","Без доната","Машины","Флай","Без мини игр","Большой онлайн"]
+// ===== данные =====
+const VERSIONS=["1.4","1.7","1.16.5","1.16.4","1.16.3","1.16.2","1.16.1","1.16","1.15.2","1.15.1","1.15","1.14.4","1.14.3","1.14.2","1.14","1.13.2","1.13.1","1.13","1.12.2","1.12.1","1.12","1.11.2","1.11","1.10.2","1.10","1.8.9","1.8.8","1.8.3","1.8","1.7.10","1.7.2","1.7","1.6.4","1.6","1.5.2","1.5","1.4.7","1.19","1.19.2","1.19.4","1.20.1","1.20.4","1.21.1","1.21.4","ПЕ","ПЕ 1.6","ПЕ 1.5.2","ПЕ 1.5","ПЕ 1.2","ПЕ 1.1.5"];
+const TAGS={
+ "С мини игры":["Анархия","Мирки","СкайБлок","СкайВарс","BedWars","Сплиф арена","Моб арена","Пейнтбол","Голодные игры","Паркур","TNT Run","Build Battle","Прятки"],
+ "С модами":["Industrial Craft","BuildCraft","Сталкер","Rail Craft","ГТА","RedPower","Forestry","DayZ","TerraFirmaCraft","Millenaire","MineZ","Divine RPG","GregTech","Pixelmon","Сумеречный лес","Thaumcraft","MoCreatures"],
+ "Еще":["Выживание","Креатив","Без регистрации","PVP","Whitelist","Без PVP","Без whitelist","Личный","Без лицензии","Кейсы","Кланы","Оружие","Herobrine","Ивенты","RPG","Экономика","Приват","Без привата","PVE","Тюрьма","Лаунчер","Без лаунчера","Дюп","Без дюпа","1000 лвл","Питомцы","Русские","Украинские","С донатом","Без доната","Машины","Зомби","Без мини игр","Большой онлайн"]
 };
-
-const ROW_COLORS = ["row-blue","row-gray","row-green","row-pink"];
-
-// ====== Хранилище ======
-function loadServers(){ try { return JSON.parse(localStorage.getItem("mc_servers") || "[]"); } catch(e){ return []; } }
-function saveServers(list){ localStorage.setItem("mc_servers", JSON.stringify(list)); }
-function loadUsers(){ try { return JSON.parse(localStorage.getItem("mc_users") || "{}"); } catch(e){ return {}; } }
-function saveUsers(u){ localStorage.setItem("mc_users", JSON.stringify(u)); }
-function currentUser(){ try { return JSON.parse(localStorage.getItem("mc_session") || "null"); } catch(e){ return null; } }
-function esc(s){ return String(s||"").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
-function fmt(n){ return (n||0).toLocaleString("ru-RU"); }
-
-// ====== Проверка онлайна ======
-async function checkOnline(ip){
-  try {
-    const r = await fetch("https://api.mcsrvstat.us/2/" + encodeURIComponent(ip));
-    const d = await r.json();
-    if (d && d.online) return { online: true, players: (d.players && d.players.online) || 0, max: (d.players && d.players.max) || 0 };
-    return { online: false, players: 0, max: 0 };
-  } catch(e){ return { online: false, players: 0, max: 0 }; }
+const LS={srv:'mcs_servers',usr:'mcs_users',ses:'mcs_session',liked:'mcs_liked'};
+const $=id=>document.getElementById(id);
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const getServers=()=>load(LS.srv,[]);
+const saveServers=v=>save(LS.srv,v);
+const user=()=>{const s=load(LS.ses,null);if(!s)return null;const u=load(LS.usr,[]).find(x=>x.login===s);return u?{login:s}:null};
+// ===== статус онлайн =====
+async function getStatus(ip){
+  const key='mcs_st_'+ip,now=Date.now();
+  try{const c=JSON.parse(sessionStorage.getItem(key));if(c&&now-c.t<60000)return c.v;}catch(e){}
+  let v;
+  try{
+    const r=await fetch('https://api.mcsrvstat.us/2/'+encodeURIComponent(ip));
+    const d=await r.json();
+    v=(d&&d.online)?{online:true,players:(d.players&&d.players.online)||0,max:(d.players&&d.players.max)||0,icon:d.icon||null}:{online:false};
+  }catch(e){v={online:false,unknown:true}}
+  try{sessionStorage.setItem(key,JSON.stringify({t:now,v}))}catch(e){}
+  return v;
 }
-
-// ====== Шапка ======
-function initHeader(){
-  const u = currentUser();
-  const link = document.getElementById("authLink");
-  if (link && u) { link.textContent = u.name; link.href = "account.html"; }
+function pillHTML(st){
+  if(!st)return '<div class="pill wait" data-ip="'+this.ip+'">проверяем…</div>';
+  if(!st.online)return '<div class="pill off">офлайн</div>';
+  return '<div class="pill">'+st.players+' из '+st.max+'</div>';
 }
-
-// ====== Фильтры (главная) ======
-const fState = { version: null, tags: [] };
-
+function pplIcon(){return '<svg width="26" height="24" viewBox="0 0 26 24"><circle cx="6" cy="5" r="2.6" fill="#6ecb2a"/><rect x="3.4" y="8.5" width="5.2" height="7" rx="2" fill="#6ecb2a"/><circle cx="13" cy="4" r="2.9" fill="#6ecb2a"/><rect x="10" y="8" width="6" height="8.5" rx="2.4" fill="#6ecb2a"/><circle cx="20" cy="5" r="2.6" fill="#6ecb2a"/><rect x="17.4" y="8.5" width="5.2" height="7" rx="2" fill="#6ecb2a"/><rect x="4" y="16.5" width="18" height="4" rx="1.6" fill="#6ecb2a"/></svg>';}
+function agoText(ts){
+  const m=Math.max(1,Math.floor((Date.now()-ts)/60000));
+  const p=(n,a)=>{const n10=n%10,n100=n%100;return (n10===1&&n100!==11)?a[0]:((n10>=2&&n10<=4&&(n100<10||n100>=20))?a[1]:a[2]);};
+  if(m<60)return 'Открылась '+m+' '+p(m,['минуту','минуты','минут'])+' назад';
+  const h=Math.floor(m/60);
+  if(h<24)return 'Открылась '+h+' '+p(h,['час','часа','часов'])+' назад';
+  const d=Math.floor(h/24);
+  return 'Открылась '+d+' '+p(d,['день','дня','дней'])+' назад';
+}
+function flagOf(s){return s.lang==='en'?'🇺🇸':'🇷🇺'}
+function avaHTML(s,big){
+  if(s.icon)return '<img src="'+s.icon+'" alt="">';
+  return '<span style="color:#ccc;font-size:'+(big?'26px':'20px')+'">⛏</span>';
+}
+// ===== фильтры =====
+let selVersion=null,selTags=new Set();
+function filterBtn(cls,val,on){return '<button class="fbtn '+cls+(on?' on':'')+'" data-v="'+esc(val)+'">'+esc(val)+'</button>';}
 function renderFilters(){
-  const box = document.getElementById("filters");
-  if (!box) return;
-  let html = "";
-  html += '<div class="fgroup"><span class="fgroup-name">Все версии</span><span class="fbtns" id="verBtns">';
-  VERSIONS.forEach(function(v){
-    html += '<button class="fbtn' + (fState.version === v ? " sel" : "") + '" data-ver="' + esc(v) + '">' + esc(v) + "</button>";
-  });
-  html += "</span></div>";
-  for (const g in TAG_GROUPS){
-    html += '<div class="fgroup"><span class="fgroup-name">' + esc(g) + '</span><span class="fbtns">';
-    TAG_GROUPS[g].forEach(function(t){
-      html += '<button class="fbtn' + (fState.tags.indexOf(t) >= 0 ? " sel" : "") + '" data-tag="' + esc(t) + '">' + esc(t) + "</button>";
-    });
-    html += "</span></div>";
+  const el=$('filters');if(!el)return;
+  let h='<div class="frow"><span class="flabel">Все версии</span>';
+  h+=filterBtn('', '__all__', !selVersion);
+  VERSIONS.forEach(v=>{h+=filterBtn('', v, selVersion===v)});
+  h+='</div>';
+  for(const g in TAGS){
+    h+='<div class="frow"><span class="flabel">'+g+'</span>';
+    TAGS[g].forEach(t=>{h+=filterBtn('', t, selTags.has(t))});
+    h+='</div>';
   }
-  box.innerHTML = html;
-
-  box.querySelectorAll("[data-ver]").forEach(function(b){
-    b.onclick = function(){
-      const v = b.getAttribute("data-ver");
-      fState.version = (fState.version === v) ? null : v;
-      renderFilters(); renderSelected(); renderTable();
-    };
-  });
-  box.querySelectorAll("[data-tag]").forEach(function(b){
-    b.onclick = function(){
-      const t = b.getAttribute("data-tag");
-      const i = fState.tags.indexOf(t);
-      if (i >= 0) fState.tags.splice(i, 1); else fState.tags.push(t);
-      renderFilters(); renderSelected(); renderTable();
-    };
-  });
+  el.innerHTML=h;
+  el.querySelectorAll('.fbtn').forEach(b=>b.addEventListener('click',()=>{
+    const v=b.dataset.v;
+    if(v==='__all__'){selVersion=null;}
+    else if(VERSIONS.includes(v)){selVersion=(selVersion===v)?null:v;}
+    else{selTags.has(v)?selTags.delete(v):selTags.add(v);}
+    renderFilters();renderList();
+  }));
+  const sb=$('selbar');
+  if(sb){
+    const parts=[];
+    if(selVersion)parts.push('версия: <b>'+esc(selVersion)+'</b>');
+    if(selTags.size)parts.push('теги: <b>'+[...selTags].map(esc).join(', ')+'</b>');
+    sb.innerHTML=(parts.length?'Выбрано — '+parts.join('; '):'Ничего не выбрано — показаны все добавленные серверы')+' <button id="resetF">Сбросить всё</button>';
+    $('resetF').addEventListener('click',()=>{selVersion=null;selTags.clear();renderFilters();renderList();});
+  }
 }
-
-function renderSelected(){
-  const el = document.getElementById("selInfo");
-  if (!el) return;
-  const parts = [];
-  parts.push("версия: " + (fState.version ? fState.version : "любая"));
-  parts.push("теги: " + (fState.tags.length ? fState.tags.join(", ") : "нет"));
-  el.innerHTML = "Выбрано — " + esc(parts.join("; ")) + ' <button class="reset" id="resetBtn">Сбросить всё</button>';
-  const rb = document.getElementById("resetBtn");
-  if (rb) rb.onclick = function(){ fState.version = null; fState.tags = []; renderFilters(); renderSelected(); renderTable(); };
+function filtered(){
+  let l=getServers();
+  if(selVersion)l=l.filter(s=>s.version===selVersion);
+  if(selTags.size)l=l.filter(s=>(s.tags||[]).some(t=>selTags.has(t)));
+  return l;
 }
-
-function filtered(list){
-  return list.filter(function(s){
-    if (fState.version && s.version !== fState.version) return false;
-    if (fState.tags.length){
-      const ok = s.tags.some(function(t){ return fState.tags.indexOf(t) >= 0; });
-      if (!ok) return false;
+// ===== список карточек =====
+function cardHTML(s){
+  return '<div class="srv-card">'
+   +'<div class="ava" id="ava_'+s.id+'">'+avaHTML(s)+'</div>'
+   +'<div class="srv-mid">'
+     +'<a class="srv-name" href="server.html?id='+s.id+'">'+flagOf(s)+' '+esc(s.name)+'</a>'
+     +'<div class="srv-row"><span class="lab">IP:</span><span class="ipbox">'+esc(s.ip)+'</span>'
+     +'<span class="lab">версия:</span><span class="ver">'+esc(s.version)+'</span>'
+     +'<span class="ago">'+agoText(s.createdAt)+'</span></div>'
+   +'</div>'
+   +'<div class="srv-right"><span class="ppl">'+pplIcon()+'</span><span id="st_'+s.id+'"><div class="pill wait">проверяем…</div></span></div>'
+   +'</div>';
+}
+async function refreshStatuses(list){
+  await Promise.all(list.map(async s=>{
+    const st=await getStatus(s.ip);
+    const el=document.getElementById('st_'+s.id);
+    if(el)el.innerHTML=pillHTML.call({ip:s.ip},st);
+    if(st.online&&st.icon){const a=document.getElementById('ava_'+s.id);if(a)a.innerHTML=avaHTML(Object.assign({},s,{icon:st.icon}));}
+  }));
+}
+function renderList(){
+  const el=$('list');if(!el)return;
+  const l=filtered();
+  if(!l.length){el.innerHTML='<div class="empty">Пока нет ни одного сервера. Станьте первым — добавьте свой сервер через меню «Добавить сервер»!</div>';return;}
+  el.innerHTML=l.map(cardHTML).join('');
+  refreshStatuses(l);
+}
+// ===== топ =====
+function renderTop(){
+  const el=$('toplist');if(!el)return;
+  let l=getServers().slice().sort((a,b)=>(b.likes||0)-(a.likes||0));
+  if(!l.length){el.innerHTML='<div class="empty">В топе пока пусто — серверы попадают сюда, когда игроки добавляют их и ставят лайки.</div>';return;}
+  const colors=['c0','c1','c2','c3'];
+  el.innerHTML=l.map((s,i)=>{
+    const r=(s.likes||0)*1000+((s.lastOnline||0)||0);
+    return '<div class="top-row '+colors[i%4]+(i===0?' rank1':i===1?' rank2':'')+'">'
+     +'<div class="top-num">'+(i+1)+'</div>'
+     +'<div class="ava" id="ava_'+s.id+'">'+avaHTML(s)+'</div>'
+     +'<div class="top-mid">'
+       +'<a class="top-name" href="server.html?id='+s.id+'">'+flagOf(s)+' '+esc(s.name)+'</a>'
+       +'<div class="top-desc">'+esc((s.desc||'').slice(0,140))+'</div>'
+       +'<div class="srv-row"><span class="lab">IP:</span><span class="ipbox">'+esc(s.ip)+'</span><button class="likebtn" data-like="'+s.id+'">👍 Мне нравится ('+(s.likes||0)+')</button></div>'
+     +'</div>'
+     +'<div class="top-stat"><span id="st_'+s.id+'"><div class="pill wait">проверяем…</div></span>'
+     +'<span class="lab">версия:</span><span class="ver">'+esc(s.version)+'</span>'
+     +'<div class="rate"><span class="small">'+(s.lastOnline||0)+'+</span><br>'+r+' <span class="em">💚</span></div>'
+     +'</div></div>';
+  }).join('');
+  bindLikes();refreshStatuses(l);
+}
+function bindLikes(){
+  document.querySelectorAll('[data-like]').forEach(b=>b.addEventListener('click',()=>{
+    const u=user();if(!u){alert('Чтобы ставить лайки, войдите в личный кабинет.');return;}
+    const id=b.dataset.like,liked=load(LS.liked,[]);
+    if(liked.includes(id)){alert('Вы уже ставили лайк этому серверу.');return;}
+    const all=getServers(),s=all.find(x=>x.id===id);if(!s)return;
+    s.likes=(s.likes||0)+1;liked.push(id);
+    saveServers(all);save(LS.liked,liked);
+    renderTop();
+  }));
+}
+// ===== страница сервера =====
+function renderServerPage(){
+  const el=$('srvpage');if(!el)return;
+  const id=new URLSearchParams(location.search).get('id');
+  const s=getServers().find(x=>x.id===id);
+  if(!s){el.innerHTML='<div class="empty">Сервер не найден.</div>';return;}
+  const liked=load(LS.liked,[]).includes(id);
+  el.innerHTML='<div class="srv-head"><div class="ava2" id="ava2">'+avaHTML(s,true)+'</div>'
+   +'<div><div><span class="top-name">'+flagOf(s)+' '+esc(s.name)+'</span></div>'
+   +'<div class="srv-row"><span class="lab">IP:</span><span class="ipbox">'+esc(s.ip)+'</span>'
+   +'<span class="lab">версия:</span><span class="ver">'+esc(s.version)+'</span>'
+   +'<span class="ago">'+agoText(s.createdAt)+'</span></div>'
+   +'<div class="srv-row" style="margin-top:10px"><span id="st_'+s.id+'"><div class="pill wait">проверяем…</div></span>'
+   +'<button class="likebtn" data-like="'+s.id+'">👍 Мне нравится ('+(s.likes||0)+')</button></div>'
+   +'<div class="srv-row"><span class="rate"><span class="small">'+(s.lastOnline||0)+'+</span><br>'+((s.likes||0)*1000+(s.lastOnline||0))+' <span class="em">💚</span></span></div>'
+   +'</div></div>'
+   +(s.desc?'<p class="intro" style="margin-top:16px">'+esc(s.desc)+'</p>':'')
+   +'<div class="comments"><div class="secthead">Комментарии</div><div id="cmts"></div>'
+   +(user()?'<div class="form"><textarea id="ctext" placeholder="Напишите комментарий…"></textarea><br><button class="btn" id="cadd" style="margin-top:8px">Отправить</button></div>':'<p class="note">Чтобы оставить комментарий, войдите в личный кабинет.</p>')
+   +'</div>';
+  drawComments(s);bindLikes();
+  (async()=>{const st=await getStatus(s.ip);
+    const e1=document.getElementById('st_'+s.id);if(e1)e1.innerHTML=pillHTML.call({ip:s.ip},st);
+    if(st.online&&st.icon){const a=document.getElementById('ava2');if(a)a.innerHTML=avaHTML(Object.assign({},s,{icon:st.icon}),true);}
+    if(st.online){const all=getServers(),x=all.find(y=>y.id===id);if(x){x.lastOnline=st.players;saveServers(all);}}
+  })();
+}
+function drawComments(s){
+  const el=$('cmts');if(!el)return;
+  el.innerHTML=(s.comments||[]).length?s.comments.map(c=>'<div class="cmt"><div class="who">'+esc(c.user)+'</div><div class="txt">'+esc(c.text)+'</div></div>').join(''):'<p class="note">Комментариев пока нет.</p>';
+}
+// ===== добавление сервера =====
+function renderAddForm(){
+  const el=$('addform');if(!el)return;
+  const editId=new URLSearchParams(location.search).get('edit');
+  let s=null;
+  if(editId){s=getServers().find(x=>x.id===editId);
+    if(!s){el.innerHTML='<div class="empty">Сервер не найден.</div>';return;}
+    if(s.owner!==load(LS.ses,null)){el.innerHTML='<div class="empty">Это не ваш сервер — редактировать может только владелец.</div>';return;}
+  }
+  let h='<div class="form">';
+  h+='<label>Название сервера</label><input type="text" id="f_name" value="'+esc(s&&s.name)+'">';
+  h+='<label>IP или домен (например play.server.net:25565)</label><input type="text" id="f_ip" value="'+esc(s&&s.ip)+'">';
+  h+='<label>Версия</label><select id="f_ver">'+VERSIONS.map(v=>'<option'+((s&&s.version)===v?' selected':'')+'>'+v+'</option>').join('')+'</select>';
+  h+='<label>Язык сервера (определяет флаг)</label><select id="f_lang"><option value="ru"'+((!s||s.lang!=='en')?' selected':'')+'>Русский 🇷🇺</option><option value="en"'+((s&&s.lang==='en')?' selected':'')+'>Английский 🇺🇸</option></select>';
+  h+='<label>Теги (можно выбрать сколько угодно)</label>';
+  for(const g in TAGS){h+='<div class="note">'+g+'</div><div class="tagpick">'+TAGS[g].map(t=>'<label class="tcheck"><input type="checkbox" class="ftag" value="'+esc(t)+'"'+((s&&s.tags||[]).includes(t)?' checked':'')+'> '+esc(t)+'</label>').join('')+'</div>';}
+  h+='<label>Описание</label><textarea id="f_desc">'+esc(s&&s.desc)+'</textarea>';
+  h+='<div style="margin-top:14px"><button class="btn" id="f_check">Проверить сервер</button> <span id="f_stat"></span></div>';
+  h+='<div style="margin-top:12px"><button class="btn" id="f_save">'+(s?'Сохранить изменения':'Добавить сервер')+'</button> <button class="btn sec" id="f_reset">Очистить</button></div>';
+  h+='<div id="f_msg"></div></div>';
+  el.innerHTML=h;
+  $('f_check').addEventListener('click',async()=>{
+    const ip=$('f_ip').value.trim();
+    if(!ip){$('f_stat').innerHTML='<span class="err-line">Введите IP сервера.</span>';return;}
+    $('f_stat').innerHTML='Проверяем…';
+    const st=await getStatus(ip);
+    $('f_stat').innerHTML=st.online?'<span class="msg ok">Сервер отвечает: онлайн '+st.players+' из '+st.max+' ✓</span>':'<span class="msg err">Сервер не отвечает (офлайн). Добавить всё равно можно, но игроки увидят «офлайн».</span>';
+  });
+  $('f_save').addEventListener('click',()=>{
+    const u=user();
+    if(!u){$('f_msg').innerHTML='<div class="msg err">Чтобы добавить сервер, войдите в личный кабинет.</div>';return;}
+    const name=$('f_name').value.trim(),ip=$('f_ip').value.trim();
+    if(!name||!ip){$('f_msg').innerHTML='<div class="msg err">Заполните название и IP.</div>';return;}
+    const tags=[...document.querySelectorAll('.ftag:checked')].map(c=>c.value);
+    const all=getServers();
+    if(s){
+      Object.assign(s,{name,ip,version:$('f_ver').value,lang:$('f_lang').value,tags,desc:$('f_desc').value.trim()});
+      saveServers(all);
+      $('f_msg').innerHTML='<div class="msg ok">Изменения сохранены ✓</div>';
+    }else{
+      all.push({id:'s'+Date.now(),name,ip,version:$('f_ver').value,lang:$('f_lang').value,tags,desc:$('f_desc').value.trim(),createdAt:Date.now(),likes:0,comments:[],owner:u.login,lastOnline:0});
+      saveServers(all);
+      $('f_msg').innerHTML='<div class="msg ok">Сервер добавлен ✓ Теперь он виден на главной, в «Новых серверах» и в «Топе».</div>';
     }
-    return true;
   });
+  if($('f_reset'))$('f_reset').addEventListener('click',()=>location.href='add.html');
 }
-
-// ====== Строка сервера ======
-function serverRowHtml(s, idx){
-  const color = ROW_COLORS[idx % ROW_COLORS.length];
-  const banner = '<div class="banner" style="background:' + (s.bannerColor || "#4a6fa5") + '"><span>' + esc(s.name) + "</span></div>";
-  const rating = (s.votes || 0) * 4000;
-  return '<div class="srow ' + color + '" onclick="goServer(\'' + s.id + '\')">' +
-    '<div class="num">' + (idx + 1) + "</div>" +
-    '<div class="info"><div class="sname">' + esc(s.name) + "</div><div class=\"sdesc\">" + esc(s.description) + "</div>" +
-    '<div class="sip">IP: ' + esc(s.ip) + "</div></div>" +
-    banner +
-    '<div class="col-players"><span class="pl">' + fmt(s.players) + " из " + fmt(s.max) + "</span><span class=\"mx\">" + fmt(5000 + (s.votes||0) * 50) + "</span></div>" +
-    '<div class="col-ver">' + esc(s.version) + "</div>" +
-    '<div class="col-rate"><span class="rt">' + (s.votes||0) + "+</span><span class=\"rtotal\">" + fmt(rating) + " 💚</span></div>" +
-    "</div>";
-}
-
-function goServer(id){ location.href = "server.html?id=" + encodeURIComponent(id); }
-
-// ====== Таблицы ======
-function renderTable(){
-  const wrap = document.getElementById("serverTable");
-  if (!wrap) return;
-  let list = loadServers();
-  if (document.body.getAttribute("data-page") === "index") list = filtered(list);
-  if (document.body.getAttribute("data-page") === "new") list.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
-  if (document.body.getAttribute("data-page") === "top") list.sort(function(a,b){ return (b.votes||0) - (a.votes||0); });
-  if (!list.length){
-    wrap.innerHTML = '<div class="empty">Пока нет ни одного сервера. Добавьте свой через «Добавить сервер» — он появится здесь.</div>';
-    return;
-  }
-  let html = '<div class="thead"><span>Сервер</span><span></span><span class="th-p">Игроков</span><span class="th-v">Версия</span><span class="th-r">Рейтинг</span></div>';
-  list.forEach(function(s, i){
-    let row = serverRowHtml(s, i);
-    if (document.body.getAttribute("data-page") === "top"){
-      if (i === 0) row = row.replace('class="srow', 'class="srow gold');
-      if (i === 1) row = row.replace('class="srow', 'class="srow silver');
+// ===== вход / регистрация =====
+function renderAuth(kind){
+  const el=$('authform');if(!el)return;
+  el.innerHTML='<div class="form">'
+   +'<label>Логин</label><input type="text" id="a_login">'
+   +'<label>Пароль</label><input type="password" id="a_pass">'
+   +(kind==='reg'?'<label>Повторите пароль</label><input type="password" id="a_pass2">':'')
+   +'<div style="margin-top:14px"><button class="btn" id="a_go">'+(kind==='reg'?'Зарегистрироваться':'Войти')+'</button></div>'
+   +'<div id="a_msg"></div>'
+   +'<p class="note" style="margin-top:14px">'+(kind==='reg'?'Уже есть аккаунт? <a href="login.html">Войти</a>':'Нет аккаунта? <a href="register.html">Зарегистрироваться</a>')+'</p></div>';
+  $('a_go').addEventListener('click',()=>{
+    const l=$('a_login').value.trim(),p=$('a_pass').value;
+    const users=load(LS.usr,[]);
+    if(kind==='reg'){
+      if(l.length<3){$('a_msg').innerHTML='<div class="msg err">Логин минимум 3 символа.</div>';return;}
+      if(users.some(x=>x.login===l)){$('a_msg').innerHTML='<div class="msg err">Такой логин уже занят.</div>';return;}
+      if(p.length<4){$('a_msg').innerHTML='<div class="msg err">Пароль минимум 4 символа.</div>';return;}
+      if(p!==$('a_pass2').value){$('a_msg').innerHTML='<div class="msg err">Пароли не совпадают.</div>';return;}
+      users.push({login:l,pass:p});save(LS.usr,users);save(LS.ses,l);
+      location.href='account.html';
+    }else{
+      const u=users.find(x=>x.login===l&&x.pass===p);
+      if(!u){$('a_msg').innerHTML='<div class="msg err">Неверный логин или пароль.</div>';return;}
+      save(LS.ses,l);location.href='account.html';
     }
-    html += row;
-  });
-  wrap.innerHTML = html;
-}
-
-// ====== Добавление сервера ======
-function tagBoxesHtml(containerSel){
-  const box = document.querySelector(containerSel);
-  if (!box) return;
-  let html = "";
-  for (const g in TAG_GROUPS){
-    html += '<div class="tag-group"><b>' + esc(g) + "</b>";
-    TAG_GROUPS[g].forEach(function(t){
-      html += '<label class="tagchk"><input type="checkbox" value="' + esc(t) + '"> ' + esc(t) + "</label>";
-    });
-    html += "</div>";
-  }
-  box.innerHTML = html;
-}
-
-function versionOptions(sel){
-  let html = "";
-  VERSIONS.forEach(function(v){ html += '<option' + (v === sel ? " selected" : "") + ">" + esc(v) + "</option>"; });
-  return html;
-}
-
-function initAdd(){
-  tagBoxesHtml("#tagBoxes");
-  const vs = document.getElementById("fVersion");
-  if (vs) vs.innerHTML = versionOptions("");
-  const btn = document.getElementById("checkBtn");
-  if (btn) btn.onclick = async function(){
-    const ip = document.getElementById("fIp").value.trim();
-    const res = document.getElementById("checkRes");
-    if (!ip){ res.textContent = "Введите IP."; return; }
-    res.textContent = "Проверяю...";
-    const r = await checkOnline(ip);
-    res.textContent = r.online ? "Сервер онлайн! Игроков: " + r.players + " из " + r.max : "Сервер не отвечает (можно добавить всё равно, но онлайна не будет).";
-  };
-  const form = document.getElementById("addForm");
-  if (form) form.onsubmit = async function(e){
-    e.preventDefault();
-    const u = currentUser();
-    const name = document.getElementById("fName").value.trim();
-    const ip = document.getElementById("fIp").value.trim();
-    if (!name || !ip){ alert("Заполните название и IP."); return; }
-    const tags = [];
-    document.querySelectorAll("#tagBoxes input:checked").forEach(function(c){ tags.push(c.value); });
-    let players = 0, max = 0;
-    const r = await checkOnline(ip);
-    if (r.online){ players = r.players; max = r.max; }
-    const colors = ["#4a6fa5","#a54a6f","#6fa54a","#a5834a"];
-    const s = {
-      id: String(Date.now()),
-      name: name, ip: ip,
-      version: document.getElementById("fVersion").value,
-      description: document.getElementById("fDesc").value.trim(),
-      tags: tags, votes: 0, players: players, max: max,
-      createdAt: Date.now(), addedBy: u ? u.name : "гость",
-      bannerColor: colors[Math.floor(Math.random()*colors.length)],
-      comments: []
-    };
-    const list = loadServers();
-    list.push(s); saveServers(list);
-    alert("Сервер добавлен!");
-    location.href = "server.html?id=" + s.id;
-  };
-}
-
-// ====== Страница сервера ======
-function likedIds(){ try { return JSON.parse(localStorage.getItem("mc_liked") || "[]"); } catch(e){ return []; } }
-
-function initServer(){
-  const id = new URLSearchParams(location.search).get("id");
-  const list = loadServers();
-  const s = list.find(function(x){ return x.id === id; });
-  const wrap = document.getElementById("serverCard");
-  if (!s){ wrap.innerHTML = '<div class="empty">Сервер не найден.</div>'; return; }
-  wrap.innerHTML =
-    '<div class="scard"><div class="sbanner" style="background:' + (s.bannerColor || "#4a6fa5") + '"><span>' + esc(s.name) + "</span></div>" +
-    '<div class="srows"><div>IP: <b>' + esc(s.ip) + "</b></div>" +
-    '<div>Версия: <b class="ver">' + esc(s.version) + "</b></div>" +
-    '<div>Игроков: <b class="pl">' + fmt(s.players) + " из " + fmt(s.max) + "</b></div>" +
-    '<div>Рейтинг: <b class="rtotal">' + fmt((s.votes||0) * 4000) + " 💚</b></div>" +
-    '<div>Теги: ' + (s.tags.length ? esc(s.tags.join(", ")) : "нет") + "</div>" +
-    '<div>Описание: ' + esc(s.description || "—") + "</div></div>" +
-    '<button class="likebtn" id="likeBtn">👍 Нравится (' + (s.votes||0) + ")</button></div>" +
-    '<h3>Комментарии</h3><div id="comments"></div>' +
-    (currentUser() ? '<textarea id="cText" rows="2" placeholder="Ваш комментарий"></textarea><button id="cSend">Отправить</button>' : '<div class="empty">Войдите, чтобы комментировать.</div>');
-
-  const lb = document.getElementById("likeBtn");
-  if (lb){
-    lb.onclick = function(){
-      const liked = likedIds();
-      if (liked.indexOf(s.id) >= 0){ alert("Вы уже ставили лайк этому серверу."); return; }
-      s.votes = (s.votes || 0) + 1;
-      const all = loadServers();
-      const i = all.findIndex(function(x){ return x.id === s.id; });
-      all[i] = s; saveServers(all);
-      liked.push(s.id); localStorage.setItem("mc_liked", JSON.stringify(liked));
-      initServer();
-    };
-  }
-  renderComments(s);
-  const send = document.getElementById("cSend");
-  if (send) send.onclick = function(){
-    const t = document.getElementById("cText").value.trim();
-    if (!t) return;
-    s.comments = s.comments || [];
-    s.comments.push({ user: currentUser().name, text: t, date: new Date().toLocaleString("ru-RU") });
-    const all = loadServers();
-    const i = all.findIndex(function(x){ return x.id === s.id; });
-    all[i] = s; saveServers(all);
-    initServer();
-  };
-}
-
-function renderComments(s){
-  const box = document.getElementById("comments");
-  if (!box) return;
-  if (!s.comments || !s.comments.length){ box.innerHTML = '<div class="empty">Комментариев пока нет.</div>'; return; }
-  box.innerHTML = s.comments.map(function(c){
-    return '<div class="comment"><b>' + esc(c.user) + '</b> <span class="cdate">' + esc(c.date) + "</span><div>" + esc(c.text) + "</div></div>";
-  }).join("");
-}
-
-// ====== Вход / регистрация ======
-function initLogin(){
-  const f = document.getElementById("loginForm");
-  if (!f) return;
-  f.onsubmit = function(e){
-    e.preventDefault();
-    const name = document.getElementById("lName").value.trim();
-    const pass = document.getElementById("lPass").value;
-    const users = loadUsers();
-    if (!users[name] || users[name] !== pass){ alert("Неверное имя или пароль."); return; }
-    localStorage.setItem("mc_session", JSON.stringify({ name: name }));
-    location.href = "account.html";
-  };
-}
-
-function initRegister(){
-  const f = document.getElementById("regForm");
-  if (!f) return;
-  f.onsubmit = function(e){
-    e.preventDefault();
-    const name = document.getElementById("rName").value.trim();
-    const pass = document.getElementById("rPass").value;
-    if (!name || pass.length < 3){ alert("Имя не пустое, пароль от 3 символов."); return; }
-    const users = loadUsers();
-    if (users[name]){ alert("Такое имя уже занято."); return; }
-    users[name] = pass; saveUsers(users);
-    localStorage.setItem("mc_session", JSON.stringify({ name: name }));
-    location.href = "account.html";
-  };
-}
-
-// ====== Личный кабинет ======
-function initAccount(){
-  const u = currentUser();
-  const wrap = document.getElementById("accBox");
-  if (!wrap) return;
-  if (!u){ wrap.innerHTML = '<div class="empty">Войдите, чтобы управлять своими серверами. <a href="login.html">Вход</a></div>'; return; }
-  wrap.innerHTML = "<h2>Мои сервера (" + esc(u.name) + ')</h2><div id="myList"></div><button id="addNew" class="primary">+ Добавить сервер</button> <button id="logout">Выйти</button>';
-  document.getElementById("addNew").onclick = function(){ location.href = "add.html"; };
-  document.getElementById("logout").onclick = function(){ localStorage.removeItem("mc_session"); location.href = "index.html"; };
-  renderMyList(u);
-}
-
-function renderMyList(u){
-  const box = document.getElementById("myList");
-  const mine = loadServers().filter(function(s){ return s.addedBy === u.name; });
-  if (!mine.length){ box.innerHTML = '<div class="empty">У вас пока нет серверов.</div>'; return; }
-  box.innerHTML = mine.map(function(s){
-    return '<div class="mysrv"><b>' + esc(s.name) + "</b> <span class='muted'>(" + esc(s.ip) + ", " + esc(s.version) + ")</span> " +
-      '<button data-edit="' + s.id + '">Редактировать</button><button data-del="' + s.id + '">Удалить</button></div>';
-  }).join("");
-  box.querySelectorAll("[data-del]").forEach(function(b){
-    b.onclick = function(){
-      if (!confirm("Удалить сервер?")) return;
-      saveServers(loadServers().filter(function(x){ return x.id !== b.getAttribute("data-del"); }));
-      renderMyList(u);
-    };
-  });
-  box.querySelectorAll("[data-edit]").forEach(function(b){
-    b.onclick = function(){
-      const id = b.getAttribute("data-edit");
-      const all = loadServers();
-      const s = all.find(function(x){ return x.id === id; });
-      const name = prompt("Название:", s.name); if (name === null) return;
-      const ip = prompt("IP:", s.ip); if (ip === null) return;
-      const ver = prompt("Версия:", s.version); if (ver === null) return;
-      const desc = prompt("Описание:", s.description || ""); if (desc === null) return;
-      s.name = name.trim() || s.name; s.ip = ip.trim() || s.ip; s.version = ver.trim() || s.version; s.description = desc.trim();
-      const i = all.findIndex(function(x){ return x.id === id; });
-      all[i] = s; saveServers(all);
-      renderMyList(u);
-    };
   });
 }
-
-// ====== Запуск ======
-document.addEventListener("DOMContentLoaded", function(){
-  initHeader();
-  const page = document.body.getAttribute("data-page");
-  if (page === "index"){ renderFilters(); renderSelected(); renderTable(); }
-  if (page === "new" || page === "top") renderTable();
-  if (page === "add") initAdd();
-  if (page === "server") initServer();
-  if (page === "login") initLogin();
-  if (page === "register") initRegister();
-  if (page === "account") initAccount();
+// ===== кабинет =====
+function renderAccount(){
+  const el=$('account');if(!el)return;
+  const u=user();
+  if(!u){el.innerHTML='<div class="empty">Вы не вошли. <a href="login.html">Войти</a> или <a href="register.html">Зарегистрироваться</a>.</div>';return;}
+  const mine=getServers().filter(s=>s.owner===u.login);
+  el.innerHTML='<h1>Личный кабинет</h1><p class="intro">Вы вошли как <b>'+esc(u.login)+'</b>. <button class="btn sec" id="logout">Выйти</button></p>'
+   +'<div class="secthead">Мои серверы ('+mine.length+')</div><div id="mine"></div>';
+  $('logout').addEventListener('click',()=>{localStorage.removeItem(LS.ses);location.href='index.html';});
+  const m=$('mine');
+  m.innerHTML=mine.length?mine.map(s=>'<div class="srv-card"><div class="ava">'+avaHTML(s)+'</div><div class="srv-mid"><a class="srv-name" href="server.html?id='+s.id+'">'+flagOf(s)+' '+esc(s.name)+'</a><div class="srv-row"><span class="lab">IP:</span><span class="ipbox">'+esc(s.ip)+'</span><span class="lab">версия:</span><span class="ver">'+esc(s.version)+'</span></div></div><div class="srv-right"><a class="btn sec" href="add.html?edit='+s.id+'">Редактировать</a><button class="btn sec" data-del="'+s.id+'">Удалить</button></div></div>').join(''):'<div class="empty">Вы ещё не добавили ни одного сервера. <a href="add.html">Добавить сервер</a></div>';
+  m.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{
+    if(!confirm('Удалить сервер навсегда?'))return;
+    saveServers(getServers().filter(x=>x.id!==b.dataset.del));
+    renderAccount();
+  }));
+}
+// ===== запуск =====
+document.addEventListener('DOMContentLoaded',()=>{
+  const p=document.body.dataset.page;
+  if(p==='index'||p==='new'){renderFilters();renderList();}
+  if(p==='top'){renderTop();}
+  if(p==='add'){renderAddForm();}
+  if(p==='server'){renderServerPage();}
+  if(p==='login'){renderAuth('login');}
+  if(p==='register'){renderAuth('reg');}
+  if(p==='account'){renderAccount();}
 });
