@@ -1,37 +1,36 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Добавить сервер в мониторинг</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Добавить сервер</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="add">
-<header id="topbar" class="topbar"></header>
+<body>
+<header class="topbar"><div id="mainMenu"></div></header>
 <main class="wrap">
-<h1 class="center">Добавить сервер в мониторинг</h1>
-<div class="addform">
-  <input id="addip" placeholder="Адрес сервера Minecraft.no" onkeydown="if(event.key==='Enter')doAdd()">
-  <button class="btn blue" onclick="doAdd()">Добавить сервер</button>
-  <div id="addstate"></div>
-</div>
-<div class="addhelp">
-  <h2 class="bluet">Сервер не отвечает?</h2>
-  <div class="cols">
-    <div><b>Включите enable-query</b><br>Для того, чтобы мы могли мониторить ваш сервер, установите в файле server.properties опцию enable-query=true. По возможности также разрешите запросы по протоколу UDP - это позволит нам получать списки плагинов и игроков онлайн.</div>
-    <div><b>Найдите надёжный DNS</b><br>Из-за нестабильного DNS ваш сервер может определяться мониторингом как оффлайн. Если вы не уверены в надёжности своего DNS, укажите ip-адрес сервера.</div>
-  </div>
-  <h2 class="bluet">Как поднять сервер в ТОП?</h2>
-  <div class="cols">
-    <div><b>Распространяйте ссылку на страницу вашего сервера</b><br>Наш робот ежедневно ищет ссылки на страницу вашего сервера, включая упоминания в социальных сетях. Ссылки вносят самый большой вклад в рейтинг сервера.</div>
-    <div><b>Создавайте трафик на страницу сервера</b><br>Рейтинг вашего сервера будет расти за счёт пользователей, перешедших на страницу сервера с других сайтов.</div>
-    <div><b>Используйте наши виджеты состояния и юзербары</b><br>Используйте юзербары с у себя в подписи на форумах и виджет состояния на собственных сайтах. Это повысит рейтинг как за счёт ссылок на вашу страницу, так и за счёт посетителей, которые на неё перешли.</div>
-    <div><b>Ухаживайте за вашей страничкой</b><br>Мы собственноручно награждаем владельцев серверов, которые добавили уникальное описание на страницу своего сервера. А также тех, кто отвечает на вопросы в комментариях на странице сервера.</div>
-  </div>
+<div class="panel panel-wide">
+<h2 id="addTitle">Добавить сервер</h2>
+<div id="addMsg" class="muted"></div>
+<form id="addForm">
+<label>Название сервера
+<input type="text" id="inpName" maxlength="60" placeholder="Например: Мой сервер"></label>
+<label>Адрес (IP)
+<input type="text" id="inpIp" maxlength="60" placeholder="например: play.example.ru"></label>
+<label>Версия
+<select id="inpVersion"></select></label>
+<label>Описание
+<textarea id="inpDesc" rows="3" placeholder="Что на сервере, какое выживание и т.д."></textarea></label>
+<div class="ftags-title">Теги (можно выбрать сколько угодно):</div>
+<div id="inpTags" class="ftags"></div>
+<button type="submit" class="btn green">Добавить сервер</button>
+<a href="index.html" class="btn blue">На главную</a>
+</form>
+<div class="note">Онлайн сервера проверяется автоматически по IP. Серверы добавленные игроками появляются на главной, в новых серверах и в топе.</div>
 </div>
 </main>
-<footer class="foot">Мониторинг серверов Minecraft &middot; сделано на GitHub Pages</footer>
+<footer class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>
 </body>
 </html>

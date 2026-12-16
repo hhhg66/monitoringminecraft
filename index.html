@@ -1,22 +1,33 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Сервера Майнкрафт — мониторинг</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сервера Майнкрафт — мониторинг серверов Minecraft</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="index">
-<header id="topbar" class="topbar"></header>
+<body>
+<header class="topbar"><div id="mainMenu"></div></header>
 <main class="wrap">
-<h1>Сервера Майнкрафт</h1>
-<p class="intro">ИГ, рейтинг и ТОП, список лучших серверов Minecraft для игры онлайн, ip адреса, найти или подобрать бесплатный сервер по модам, статистика сервера.</p>
-<div id="chips"></div>
-<h2 class="center">Мониторинг серверов Minecraft</h2>
-<table class="stable" id="stable"></table>
+<h1 class="page-h">Сервера Майнкрафт</h1>
+<p class="intro">Мониторинг серверов Minecraft (майнкрафт) на ПК, рейтинг и ТОП, список лучших серверов Minecraft для игры онлайн, ip адреса, найти или подобрать бесплатный сервер по модам, статистика сервера.</p>
+
+<div id="filters"></div>
+
+<table class="stable">
+<thead><tr>
+<th class="c-num">№</th>
+<th class="c-srv">Сервер</th>
+<th class="c-ban">Сборка</th>
+<th class="c-plr">Игроков</th>
+<th class="c-ver">Версия</th>
+<th class="c-rate">Рейтинг</th>
+</tr></thead>
+<tbody id="srvRows"><tr><td colspan="6" class="muted emptycell">Загружаю сервера…</td></tr></tbody>
+</table>
 </main>
-<footer class="foot">Мониторинг серверов Minecraft &middot; сделано на GitHub Pages</footer>
+<footer class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>
 </body>
 </html>

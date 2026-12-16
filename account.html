@@ -1,20 +1,24 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мои сервера — Сервера Minecraft</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный кабинет</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="account">
-<header id="topbar" class="topbar"></header>
+<body>
+<header class="topbar"><div id="mainMenu"></div></header>
 <main class="wrap">
-<h1>Мои сервера</h1>
-<p class="intro">Здесь вы можете отредактировать свои сервера: название, версию, теги, аватарку и описание. IP копируется вручную, счётчик показывает, сколько раз его скопировали.</p>
-<div id="mylist"></div>
+<div class="panel panel-wide">
+<h1>Личный кабинет</h1>
+<div id="accInfo" class="muted">Загрузка...</div>
+<div id="myServers"></div>
+<button id="logoutBtn" class="btn red" type="button">Выйти</button>
+<a href="add.html" class="btn green">Добавить сервер</a>
+</div>
 </main>
-<footer class="foot">Мониторинг серверов Minecraft &middot; сделано на GitHub Pages</footer>
+<footer class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>
 </body>
 </html>

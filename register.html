@@ -1,21 +1,27 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Регистрация — Сервера Minecraft</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="register" class="loginbg">
-<header id="topbar" class="topbar"></header>
-<main class="wrap">
+<body>
+<header class="topbar"><div id="mainMenu"></div></header>
 <div class="login-card">
-  <h1>Личный кабинет</h1>
-  <div id="authbody"></div>
+<h1>Регистрация</h1>
+<div id="authMsg" class="muted"></div>
+<form id="regForm">
+<label>Логин
+<input type="text" id="inpUser" autocomplete="username"></label>
+<label>Пароль (от 3 символов)
+<input type="password" id="inpPass" autocomplete="new-password"></label>
+<button type="submit" class="btn green">Зарегистрироваться</button>
+<a href="login.html" class="blue">Уже есть аккаунт? Войти</a>
+</form>
 </div>
-</main>
-<footer class="foot">Мониторинг серверов Minecraft &middot; сделано на GitHub Pages</footer>
+<footer class="foot">Мониторинг серверов Minecraft · сделано на GitHub Pages</footer>
 <script src="app.js"></script>
 </body>
 </html>
